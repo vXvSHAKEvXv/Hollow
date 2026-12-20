@@ -144,11 +144,26 @@ function speciesLayer(species, p, phase) {
   return ((phase === 'back' ? back : front)[species] || []);
 }
 
+// Rendered artwork (see ART_DIRECTION.md). Units listed here use the image instead of the procedural bust.
+export const UNIT_ART = {
+  sig_grimble: 'assets/units/unit_grimble_portrait.webp',
+};
+
 export function Portrait({ defId, size = 64, className = '' }) {
   const d = UNIT_BY_ID[defId];
   const [faction, cls] = d.traits;
   const p = FACTION_PALETTE[faction];
   const gid = `pg-${defId}`;
+  if (UNIT_ART[defId]) {
+    return h('svg', { viewBox: '0 0 100 100', width: size, height: size, className: 'portrait art ' + className, 'aria-hidden': true },
+      h('defs', null,
+        h('radialGradient', { id: gid, cx: '50%', cy: '38%', r: '70%' },
+          h('stop', { offset: '0%', stopColor: p.bg1 }),
+          h('stop', { offset: '100%', stopColor: p.bg2 }))),
+      h('rect', { width: 100, height: 100, fill: `url(#${gid})` }),
+      h('circle', { cx: 50, cy: 46, r: 34, fill: p.glow, opacity: 0.12 }),
+      h('image', { href: UNIT_ART[defId], x: 0, y: 0, width: 100, height: 100, preserveAspectRatio: 'xMidYMid slice' }));
+  }
   const hue = d.hue != null ? d.hue : (hashStr(defId) % 40) - 20;
   return h('svg', { viewBox: '0 0 100 100', width: size, height: size, className: 'portrait ' + className, 'aria-hidden': true, style: { filter: `hue-rotate(${hue}deg)` } },
     h('defs', null,
