@@ -296,10 +296,6 @@ neck.scale = (1.15, 1.15, 1.15)
 neck.rotation_euler = (R(-12), 0, R(20))
 bpy.context.view_layer.update()
 
-# ---- halo of the Celestial faction, behind the head and facing the board camera
-view = Vector((1, -1, 1.15)).normalized()
-halo = torus('Halo', 'halo', tuple(Vector((0.02, 0.02, 0.93)) - view * 0.22), 0.25, 0.012)
-halo.rotation_euler = view.to_track_quat('Z', 'Y').to_euler()
 
 # ================= INK OUTLINES (inverted hull) =================
 SKIP = ('Eye_', 'Base_grass', 'Base_top', 'Halo', 'Chest_sun', 'Shield_sun', 'Banner_sun', 'Shield_band', 'Shield_rim', 'Belt_buckle')
@@ -317,8 +313,8 @@ for o in list(col.objects):
         print('no outline for', o.name, e)
 
 # ================= LIGHTS, WORLD, CAMERA, RENDER =================
-for n in ('ALD_Key', 'ALD_Fill', 'ALD_Rim'):
-    o = bpy.data.objects.get(n)
+for _ln in ('ALD_Key', 'ALD_Fill', 'ALD_Rim'):
+    o = bpy.data.objects.get(_ln)
     if o: bpy.data.objects.remove(o, do_unlink=True)
 
 def sun(name, colr, energy, direction, angle=0.1):

@@ -1,5 +1,5 @@
 # Hollow Crown unit model: Brother Osric, Pilgrim of the Dawn Road (Celestial / Mystic, human).
-# Silhouette: a round, kindly monk in a cream robe and lavender tabard, a floating halo ring and an
+# Silhouette: a round, kindly monk in a cream robe and lavender tabard and an
 # open hand of healing light (Mystic cue, Sanctuary), big Prayer Beads (his relic), a pilgrim's staff
 # with a dawn-sun top and a water gourd, a travel satchel. Base: a dirt road, a milestone, flowers.
 import bpy, math, os
@@ -91,7 +91,7 @@ sphere('Heal_light', 'heal', (0.21, -0.18, 0.6), (0.036, 0.036, 0.036))
 for k, (dx, dz) in enumerate([(-0.05, 0.03), (0.05, 0.05), (0.0, 0.1), (0.035, -0.01)]):
     cone(f'Heal_spark_{k}', 'heal', (0.21 + dx, -0.18, 0.6 + dz), 0.009, 0.0, 0.03)
 
-# ================= HEAD: kind round face, tonsure, floating halo =================
+# ================= HEAD: kind round face, tonsure =================
 sphere('Head', 'skin', (0, -0.01, 0.78), (0.13, 0.125, 0.135))
 sphere('Head_chin', 'skin', (0, -0.06, 0.7), (0.07, 0.06, 0.04))
 torus('Hair_ring', 'hair', (0, 0.02, 0.835), 0.118, 0.028, (R(-20), 0, 0), (1, 1.04, 1))
@@ -105,7 +105,6 @@ for s, sd in ((-1, 'L'), (1, 'R')):
     sphere(f'Cheek_{sd}', 'cheek', (0.075 * s, -0.103, 0.752), (0.026, 0.01, 0.017), seg=14)
 sphere('Nose', 'skin', (0, -0.14, 0.768), (0.03, 0.026, 0.03))
 curve('Mouth', 'pupil', [(-0.042, -0.118, 0.742), (-0.015, -0.13, 0.73), (0.015, -0.13, 0.73), (0.042, -0.118, 0.742)], 0.0055, [0.5, 1.0, 1.0, 0.5])
-torus('Halo', 'halo', (0, 0.01, 0.97), 0.11, 0.011, (R(12), 0, 0))
 
 head_rig(('Head', 'Hair_', 'Ear_', 'Eye_', 'Brow_', 'Cheek_', 'Nose', 'Mouth', 'Halo'))
 
