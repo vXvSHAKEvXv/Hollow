@@ -148,6 +148,10 @@ function speciesLayer(species, p, phase) {
 export const UNIT_ART = {
   sig_aldric: 'assets/units/unit_aldric_portrait.webp',
   sig_grimble: 'assets/units/unit_grimble_portrait.webp',
+  sig_vexa: 'assets/units/unit_vexa_portrait.webp',
+  sig_morrow: 'assets/units/unit_morrow_portrait.webp',
+  sig_kaela: 'assets/units/unit_kaela_portrait.webp',
+  sig_osric: 'assets/units/unit_osric_portrait.webp',
 };
 
 export function Portrait({ defId, size = 64, className = '' }) {
