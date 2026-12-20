@@ -2,14 +2,16 @@
 
 This is the reference document for all Hollow Crown artwork: characters, battlefield, interface, effects and animation. When a new asset and this document disagree, the document wins, or the document is updated first.
 
+The style was set on 20 December 2026 by the six commander models (Aldric, Vexa, Grimble, Morrow, Kaela and Brother Osric): bright, saturated cartoon characters with toon shading and ink outlines, standing on a dark war table. Their renders in `art/blender/` are the visual reference for everything below.
+
 ## Direction at a glance
 
 | Category | Direction |
 | --- | --- |
-| Characters | Stylized 3D fantasy miniatures |
+| Characters | Bright, cartoon-style 3D fantasy miniatures |
 | Environment | Isometric fantasy battlefield |
 | Lighting | Warm directional light, magical glow |
-| Materials | Painted metal, leather, stone, wood |
+| Materials | Flat toon colour in three light bands, dark ink outlines |
 | UI | Dark fantasy, gold accents, parchment |
 | Effects | Bright, readable elemental effects |
 | Animations | Smooth, exaggerated, satisfying |
@@ -19,8 +21,8 @@ This is the reference document for all Hollow Crown artwork: characters, battlef
 Every asset should serve these four ideas, in this order.
 
 1. **Readable first.** Hollow Crown is a strategy game played on a small grid, often at 2× or 4× speed. A player must tell who is who, who is hurt and what just happened in under a second. Clarity beats detail every time.
-2. **A tabletop come to life.** Units look like beautifully painted miniatures standing on a candlelit war table. The fantasy is "my painted army fights on its own."
-3. **Dark world, bright magic.** The world is dim, old and heavy. Gold, fire, holy light and spells are the brightest things on screen, so the eye always goes to the action.
+2. **Toy soldiers come to life.** Units look like bright, chunky cartoon miniatures on round bases, standing on a candlelit war table. The fantasy is "my little army fights on its own."
+3. **Dark table, bright characters.** The board and the world are dim and quiet. Characters are saturated and colourful, and gold, fire, holy light and spells are brighter still, so the eye always goes to the units and the action.
 4. **Weight and reward.** Every hit, cast and death should feel physical and satisfying, without slowing the game down.
 
 ## Colour
@@ -57,7 +59,7 @@ Rarity colour appears on unit frames, card borders and the glow behind portraits
 
 ### Factions
 
-Each faction owns a palette that drives a unit's skin, cloth, trim and the colour of its eyes and magic.
+Each faction owns a palette that drives a unit's skin, cloth, trim and the colour of its eyes and magic. The background and glow columns are used by the interface and effects. On the models themselves the faction colours are pushed brighter, as in the cartoon palette table below.
 
 | Faction | Background | Body | Trim | Glow | Character |
 | --- | --- | --- | --- | --- | --- |
@@ -65,7 +67,22 @@ Each faction owns a palette that drives a unit's skin, cloth, trim and the colou
 | Undead | `#1f2a1d` | `#3b4436` | `#8fa37a` | `#9dff7a` | Bone, rusted iron, grave-green light |
 | Infernal | `#3d0f0b` | `#5a1a12` | `#ff6a3d` | `#ffb03a` | Blackened metal, embers, cracked lava |
 | Sylvan | `#163220` | `#2c4a2a` | `#7bd36a` | `#c6ff8a` | Bark, moss, leaves, living wood |
-| Celestial | `#2b2a40` | `#4b4868` | `#f3e08a` | `#fff4c2` | White enamel, pale gold, halos |
+| Celestial | `#2b2a40` | `#4b4868` | `#f3e08a` | `#fff4c2` | White enamel, pale gold, sun emblems |
+
+### Cartoon palette for models
+
+The colours used on the six commander models. A unit leads with its faction colours, adds up to three accents and gold, and uses six to eight materials in all, each with a clear job.
+
+| Faction | Main colours | Accents | Example |
+| --- | --- | --- | --- |
+| Beast | Ginger fur `#e8873a`, cream `#f7e4bd` | Teal `#1aa391`, plum `#5d3a9b`, red `#e0443c` | Grimble |
+| Celestial | White enamel `#e9edf5`, royal blue `#3d5ad6` | Red plume `#e0443c`, chestnut `#8a4b26` | Aldric |
+| Celestial (robes) | Cream `#f3ead6`, lavender `#8a7fd0` | Dawn orange `#ff9f43`, rope `#c9a36a` | Brother Osric |
+| Infernal | Crimson `#c42a35`, char `#3a2034` | Ember `#ff7a2f`, flame `#ffb03a` | Vexa |
+| Undead | Teal-green `#2e7a63`, bone `#efe4c8` | Purple `#7a4fd0`, grave glow `#9dff7a` | Morrow |
+| Sylvan | Leaf green `#2f9e57`, lime `#9be35a` | Purple `#b34fd8`, silver `#eef2e6` | Kaela |
+
+Shared colours: gold `#f0b83c`, coin gold `#ffd25e`, ink outline `#1c0f14`, ally base rim `#59c46a`.
 
 ### Traits
 
@@ -80,12 +97,13 @@ Trait colours appear on synergy badges, chips and trait icons. Keep them saturat
 | Mystic | `#5fd6c8` | Celestial | `#f3e08a` |
 | Berserker | `#e0623f` | | |
 
-## Characters — stylized 3D fantasy miniatures
+## Characters — bright, cartoon-style 3D fantasy miniatures
 
-Units are painted tabletop miniatures brought to life: hand-sculpted forms, crisp painted edges and a visible base.
+Units are chunky cartoon miniatures brought to life: simple bold shapes, saturated colour, dark ink outlines and a visible base.
 
 **Proportions and shape**
-- Heroic miniature scale: about 5 heads tall, with large hands, feet, weapons and heads so they read from above.
+- Cartoon scale: about 3.5 to 4 heads tall, with big heads, hands, feet and weapons so they read from above. The head is scaled up about 15% and tilted up and toward the board camera so the face always shows.
+- Shapes are tapered and rounded, never plain blocks or plain balls: limbs taper, robes and coats flare, boots curl, cheek fur and hair stick out in tufts.
 - One strong silhouette per unit, recognisable as a solid black shape at 64 px.
 - Class sets the silhouette, faction sets the materials and colour:
 
@@ -95,14 +113,14 @@ Units are painted tabletop miniatures brought to life: hand-sculpted forms, cris
 | Arcanist | Tall pointed hat or hood, staff topped with a glowing focus |
 | Assassin | Deep hood, shadowed face with glowing eyes, twin blades |
 | Ranger | Hood or cap, long bow held across the body |
-| Mystic | Halo or floating ring, open hands, flowing robe |
+| Mystic | Open hand holding a glowing light, flowing robe, a staff or lantern |
 | Berserker | Horned helm, oversized axe, bare arms |
 
 - Species adds the final read: wolf ears and snout, antlers and branches, horns, wings, beak masks, skulls, ghost tails. Two units that share a class and faction must differ in species, weapon or colour.
 
 **Base**
 - Every unit stands on a round, bevelled miniature base about 85% of a tile wide.
-- The base rim shows team colour (ally `#59c46a`, enemy `#d8453a`). The base top is painted stone or earth that matches the faction.
+- The base rim shows team colour (ally `#59c46a`, enemy `#d8453a`). The base top is stone, earth or moss that matches the unit, with two to five small props that say where it comes from.
 - Bosses use a larger base (1.3×) with a gold rim and a faint red underglow.
 - Summons use a cracked or translucent base so players can tell them apart from purchased units.
 
@@ -112,10 +130,14 @@ Units are painted tabletop miniatures brought to life: hand-sculpted forms, cris
 - 3★: gold-leaf details, an extra accessory (cape, crown, rune) and a soft gold aura.
 
 **Faces and expression**
-- Readable at a glance: eyes are bright, emissive points in the faction glow colour.
+- Big cartoon eyes: a white, a coloured iris (often glowing in the faction colour), a pupil and a white shine.
+- Eyebrows set the mood: angled down toward the nose for stern or smug, raised in the middle for kind or worried. From the board camera the two brows need different angles to look symmetrical.
+- One defining feature per character: whiskers, a moustache, a fang, a mask, a toothy skull grin.
 - Expressions are bold and simple. No realistic detail.
 
-**Portraits** (shop cards, tooltips, codex) are framed busts of the same model at a three-quarter angle on a radial gradient of the faction background colour, lit by the standard key light below.
+**No halos or floating rings.** Holiness, magic and the Mystic class are shown with glowing hands, emblems, lanterns and effects, never with a ring around the head or body.
+
+**Portraits** (shop cards, tooltips, codex, commander select) are head-and-shoulders crops of the model's render: 256 × 256 WebP with a transparent background. The game draws the faction gradient behind them.
 
 ## Environment — isometric fantasy battlefield
 
@@ -154,31 +176,41 @@ The battle takes place on a war table seen from a fixed isometric camera.
 - Cool, dim fill from the opposite side (`#3a4a6a`, about 20% strength) keeps shadows from going black.
 - A thin rim light separates units from the dark table. Allies get a faint warm rim, enemies a faint red rim.
 
+**Toon bands**
+- Every model is lit in three hard-edged bands: a cool, purple-tinted shadow, the base colour, and a warm highlight. There are no soft gradients across a surface.
+- Metal and gems add one small, hard white highlight.
+
 **Magical glow**
-- Emissive sources (eyes, weapons, spells, runes, halos) are the brightest elements on screen and should bloom lightly.
+- Emissive sources (eyes, weapons, spells, runes, emblems) are the brightest elements on screen and should bloom lightly.
 - Glow takes the faction or element colour. It never washes out a unit's silhouette.
 - Ambient light stays low (about 15%). The contrast between the dim world and the bright magic is the look of the game.
 
 **Mood by act:** Act I is warm gold with green fill; Act II leans orange with heavier contrast; Act III is cold, with the key light dimmed and green candle light filling in.
 
-## Materials — painted metal, leather, stone, wood
+## Materials — flat toon colour, ink outlines
 
-Every surface looks hand-painted, like a miniature: stylized physically based shading with painted detail on top. No photographic textures.
+Every surface is one flat colour shaded in the three toon bands, with a dark ink outline around each part. No photographic textures, no painted grime, no soft gradients.
 
 | Material | Treatment |
 | --- | --- |
-| Painted metal | Mid-tone base, dark recess wash, crisp light edge highlights. Gold is warm and buttery; iron is blue-grey; Infernal metal is blackened with glowing seams. |
-| Leather | Warm brown, soft highlights, visible stitching and strap edges, slightly glossy where worn. |
-| Stone | Grey with a faction tint, chipped edges, painted cracks, moss or ash in the recesses. |
-| Wood | Visible grain painted in two or three tones, darkened ends, iron bands. Sylvan wood is alive: lighter, mossy, with leaves. |
-| Cloth | Flat colour with simple folds, faction trim at the edges. |
-| Bone | Off-white `#e6dcc4` with brown recesses. |
+| Metal | White enamel, blue steel or gold, each with a small hard highlight. Infernal metal is char-dark with glowing ember seams. |
+| Leather | Warm brown `#7a4a2a` to `#8a4f2a`, a faint highlight. |
+| Cloth | Saturated flat colour with a contrasting trim ring or hem in gold or the faction accent. |
+| Fur and hair | Flat colour with a few darker stripes or tufts; cream on the muzzle, chest and tail tip. |
+| Stone | Grey with a faction tint; flagstones on Celestial bases, basalt with lava seams on Infernal ones. |
+| Wood | Warm brown, smooth, gold fittings at the ends. |
+| Bone | Off-white `#efe4c8`. |
+| Glow | Emissive in the faction glow colour: eyes, flames, lanterns, coins, gems. |
+
+**Ink outlines**
+- Colour `#1c0f14`, drawn as a slightly larger dark shell behind each part (an inverted hull).
+- Thickness scales with the part: about 0.0025 to 0.007 of a tile.
+- Tiny details (pupils, emblems, buckles, rims, sparks) get no outline, so they stay crisp.
 
 **Rules**
-- Use edge highlighting on every hard edge. It is what makes small models read.
-- Recesses are darker and slightly cooler than the base colour.
-- Keep detail large. Anything smaller than about 2 px at 64 px disappears; paint it out.
-- Each unit uses at most three main colours plus faction glow.
+- Keep detail large. Anything smaller than about 2 px at 64 px disappears; leave it out.
+- Faction colours lead; up to three accents plus gold; six to eight materials per unit.
+- In Blender the bands come from a Shader to RGB toon material. That does not export to GLB, so game models are exported with flat colours and the game rebuilds the bands (MeshToonMaterial) and the outlines.
 
 ## UI — dark fantasy, gold accents, parchment
 
@@ -223,7 +255,7 @@ Effects are the brightest, most saturated things on screen. A player should know
 | Fire | Orange to red `#ff7a2f` | Flames, embers, explosions | Fireball, Meteor, burns, Infernal |
 | Nature | Lime green `#8fe35a` | Vines, leaves, petals | Snare, Rootwall, Bog Mend |
 | Poison | Acid green `#8fe35a` | Clouds and bubbles | Miasma, poison |
-| Holy | Pale gold `#ffe9a0` | Rays, halos, feathers | Heals, shields, Judgment |
+| Holy | Pale gold `#ffe9a0` | Rays, sun bursts, feathers | Heals, shields, Judgment |
 | Death | Grave green `#9dff7a` | Smoke, skulls, rising wisps | Raise Dead, Grave Toll, Wail |
 | Lightning | Ice blue `#9fd4ff` | Jagged chains, forks | Chain Lightning |
 | Shadow | Purple `#c25bd6` | Smoke puffs, after-images | Shadowstep, Vanish, Pounce |
@@ -254,6 +286,20 @@ Animation uses classic principles at a miniature scale: strong anticipation, a f
 | Telegraph | 0.6–1.0 s | Tiles pulse faster as impact nears |
 | Death | 600–700 ms | Tilt, desaturate, shatter into faction-coloured shards |
 
+**Clips** — every 3D character has the same seven, named exactly so the game finds them:
+
+| Clip | Plays on | Length to author |
+| --- | --- | --- |
+| Idle | Nothing else happening; loops | 2–4 s |
+| Move | Moving between tiles; loops | 0.45 s per cycle |
+| Attack | A normal attack | 0.4 s, contact at 0.24 s |
+| Special | Casting the unit's ability | Windup to match the ability, then about 0.4 s release |
+| Hit | Taking damage; plays over other clips | 0.2 s |
+| Death | Dying; holds the last frame | 0.6–0.7 s |
+| Victory | Battle won; loops after one play | 1–2 s |
+
+The root bone stays in place in every clip; the game moves the unit between tiles. The game stretches each clip to the exact length of the event that triggered it.
+
 **Feel**
 - Squash and stretch on every jump and landing.
 - A 2–3 frame hit pause on crits and heavy hits.
@@ -266,16 +312,22 @@ Animation uses classic principles at a miniature scale: strong anticipation, a f
 
 | Asset | Size and format | Notes |
 | --- | --- | --- |
-| Unit portrait | 512 × 512 PNG, transparent | Three-quarter bust, faction gradient background exported separately |
-| Unit model / sprite | 256 × 256 per frame, PNG or WebP | Feet centred on the base, 8 % padding |
+| Unit portrait | 256 × 256 WebP, transparent | Head-and-shoulders crop of the 1024 px render; the game adds the faction gradient |
+| Unit render | 1024 × 1024 PNG, transparent | From the board camera: orthographic, looking from front-right and above |
+| Unit model | GLB (binary glTF) | Under 6,000 triangles (bosses 12,000); under 2 MB; flat-colour materials or one 512 px atlas |
+| Unit rig | Shared Blender armature | `biped_large`: 22 bones (root, hips, 2 spine, neck, head; per side shoulder, upper arm, forearm, hand, thigh, shin, foot; `prop_L`, `prop_R`) |
 | Trait and relic icons | 64 × 64 SVG | 2–3 px strokes, single colour |
 | Tiles | 128 × 64 isometric PNG | Seamless edges, low contrast |
 | Effects | Sprite sheets or SVG/CSS | Additive blending, transparent background |
 | UI frames | 9-slice PNG or SVG | Gold hairline at 1 px, scales cleanly |
 
-**Naming:** `category_name_variant.ext`, in lowercase with underscores. Examples: `unit_bramble_2star.png`, `icon_trait_guardian.svg`, `fx_fireball_impact.png`, `tile_act1_stone_a.png`.
+**Scale and orientation:** 1 Blender unit = 1 board tile. The base is 0.85 wide with its top at 0.062; the figure is about 1.0 to 1.05 tall and faces −Y in Blender.
 
-**Formats:** PNG, WebP or SVG for images; MP4 or WebM for video. No AVIF or HEIC.
+**Naming:** `category_name_variant.ext`, in lowercase with underscores, using the game's unit id. Examples: `unit_paladin.glb`, `unit_grimble_portrait.webp`, `icon_trait_guardian.svg`, `fx_fireball_impact.webp`, `env_act1_tiles.glb`.
+
+**Formats:** GLB for 3D models; PNG, WebP or SVG for images; MP4 or WebM for video. No AVIF or HEIC.
+
+**Pipeline:** models are built by script in Blender with the shared toon kit (`art/blender/kit/`), following the `hollow-crown-model` skill. Sources live in `art/`; only finished exports go in `assets/`.
 
 ## Do and don't
 
@@ -283,10 +335,13 @@ Animation uses classic principles at a miniature scale: strong anticipation, a f
 - Test every unit as a black silhouette at 64 px.
 - Keep the battlefield calmer than the units and the units calmer than the effects.
 - Use faction and rarity colours exactly as listed.
-- Paint highlights on edges; keep shapes chunky.
+- Keep shapes chunky and tapered, colours bright and outlines on.
+- Put the big prop (shield, staff, banner) on the viewer's left so it frames the body instead of hiding it.
 
 **Don't**
 - Use realistic proportions, photographic textures or grime that muddies colour.
+- Put halos or floating rings on characters.
+- Build characters from plain blocks or plain spheres.
 - Let effects cover health bars or hide which tiles are hit.
 - Put bright or busy detail on the board tiles.
 - Introduce new fonts, or gold for decoration that carries no meaning.
@@ -300,7 +355,8 @@ Before an asset is accepted:
 - [ ] Silhouette is distinct from every unit that shares its class
 - [ ] Uses the correct faction, rarity and trait colours
 - [ ] Lit from the upper left with warm key light and a cool fill
-- [ ] Materials look hand-painted, with edge highlights
+- [ ] Toon bands and ink outlines on every part except tiny details
+- [ ] Face readable from the board camera, with the intended mood
 - [ ] Effects use the correct element colour and shape language
-- [ ] Animation timing matches the simulation table above
+- [ ] Animation timing matches the simulation table above, and all seven clips are present and named correctly
 - [ ] Follows the size, format and naming rules
