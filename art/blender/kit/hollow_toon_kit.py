@@ -123,24 +123,31 @@ def put(o, m, name):
         for p in o.data.polygons: p.use_smooth = True
     return o
 
+# DETAIL scales every helper's mesh resolution. 1.0 = render quality (the commander portraits);
+# game models use about 0.3 to stay inside the triangle budget. Set it before building.
+DETAIL = 1.0
+def _n(base, lo):
+    return max(lo, int(round(base * DETAIL / 2)) * 2)
+
 def sphere(name, m, loc, scale, rot=(0, 0, 0), seg=32):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1, location=loc, rotation=rot)
+    seg = _n(seg, 8)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=max(4, seg // 2), radius=1, location=loc, rotation=rot)
     o = bpy.context.active_object; o.scale = scale
     return put(o, m, name)
 
 def cyl(name, m, loc, r, depth, rot=(0, 0, 0), verts=40):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=_n(verts, 8), radius=r, depth=depth, location=loc, rotation=rot)
     return put(bpy.context.active_object, m, name)
 
 def cone(name, m, loc, r1, r2, depth, rot=(0, 0, 0), scale=(1, 1, 1)):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=r1, radius2=r2, depth=depth, location=loc, rotation=rot)
+    bpy.ops.mesh.primitive_cone_add(vertices=_n(32, 8), radius1=r1, radius2=r2, depth=depth, location=loc, rotation=rot)
     o = bpy.context.active_object; o.scale = scale
     return put(o, m, name)
 
 def taper(name, m, a, b, r1, r2, cap=True):
     """Tapered limb from a (radius r1) to b (radius r2), with rounded ends."""
     a, b = Vector(a), Vector(b); d = b - a
-    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r1, radius2=r2, depth=d.length, location=(a + b) / 2)
+    bpy.ops.mesh.primitive_cone_add(vertices=_n(24, 8), radius1=r1, radius2=r2, depth=d.length, location=(a + b) / 2)
     o = bpy.context.active_object; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     put(o, m, name)
     if cap:
@@ -149,17 +156,17 @@ def taper(name, m, a, b, r1, r2, cap=True):
     return o
 
 def torus(name, m, loc, Rm, r, rot=(0, 0, 0), scale=(1, 1, 1)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=Rm, minor_radius=r, major_segments=48, minor_segments=12, location=loc, rotation=rot)
+    bpy.ops.mesh.primitive_torus_add(major_radius=Rm, minor_radius=r, major_segments=_n(48, 12), minor_segments=_n(12, 4), location=loc, rotation=rot)
     o = bpy.context.active_object; o.scale = scale
     return put(o, m, name)
 
 def curve(name, m, pts, bevel, radii=None, kind='NURBS'):
     cd = bpy.data.curves.new(name, 'CURVE'); cd.dimensions = '3D'
-    cd.bevel_depth = bevel; cd.bevel_resolution = 6; cd.use_fill_caps = True
+    cd.bevel_depth = bevel; cd.bevel_resolution = max(1, int(6 * DETAIL)); cd.use_fill_caps = True
     sp = cd.splines.new(kind); sp.points.add(len(pts) - 1)
     for i, (p, c) in enumerate(zip(sp.points, pts)):
         p.co = (*c, 1); p.radius = radii[i] if radii else 1.0
-    if kind == 'NURBS': sp.use_endpoint_u = True; sp.order_u = min(4, len(pts)); sp.resolution_u = 16
+    if kind == 'NURBS': sp.use_endpoint_u = True; sp.order_u = min(4, len(pts)); sp.resolution_u = max(4, int(16 * DETAIL))
     o = bpy.data.objects.new(name, cd); col.objects.link(o); cd.materials.append(M[m])
     return o
 
@@ -225,10 +232,11 @@ def finish(prefix, skip=()):
         size = max(o.dimensions)
         w = min(0.007, max(0.0025, size * 0.035))
         try:
+            n = len(o.data.materials)              # the ink slot's index: every shell face maps to it
             o.data.materials.append(INK)
             sol = o.modifiers.new('Ink', 'SOLIDIFY')
             sol.thickness = w; sol.offset = 1.0; sol.use_flip_normals = True
-            sol.material_offset = 1; sol.use_rim = False
+            sol.material_offset = n; sol.use_rim = False
         except Exception as e:
             print('no outline for', o.name, e)
     

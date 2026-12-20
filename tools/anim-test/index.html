@@ -34,20 +34,24 @@
 <body>
 <div id="stage"><canvas id="c"></canvas><div id="fallback"></div></div>
 <aside>
-  <div><h1>Animation test</h1><div class="sub">Phase 2 gate: a rigged test model plays all 7 clips through the game's own loader and unit actor.</div></div>
+  <div><h1>Animation test</h1><div class="sub">Plays a unit model through the game's own loader and unit actor: all 7 clips, battle timing, triangle budget and frame rate.</div></div>
+  <div><label class="k">Model</label><div class="row" id="models"></div></div>
   <ul id="checks"></ul>
   <div><label class="k">Play a clip</label><div class="row" id="clips"></div><div class="sub" style="margin-top:6px">Playing: <span id="now">-</span></div></div>
   <div><label class="k">Move</label><div class="row" id="moves"></div></div>
   <div><label class="k">Battle speed</label><div class="row" id="speeds"></div></div>
+  <div><label class="k">Load test</label><div class="row" id="crowd"></div><div class="sub" style="margin-top:6px">A full board has up to 14 units. Watch the frame rate check above.</div></div>
   <div><label class="k">Timing check (battle time vs target)</label><table id="timing"><thead><tr><th>Clip</th><th>Target</th><th>1×</th><th>2×</th><th>4×</th></tr></thead><tbody></tbody></table></div>
 </aside>
 <script type="module">
 // Works from the repo (tools/anim-test/) and from the claude.ai viewer (files at the artifact's root).
 const BASE = location.pathname.includes('/tools/anim-test/') ? '../../' : './';
+const MODEL = new URLSearchParams(location.search).get('model') || 'paladin';
+const BUDGET = 6000;
 const checks = document.getElementById('checks'); const items = {};
 const check = (k, label) => { const li = document.createElement('li'); li.className = 'wait'; li.innerHTML = `<b>…</b><span>${label}</span><em></em>`; checks.append(li); items[k] = li; };
 const mark = (k, ok, note = '') => { const li = items[k]; li.className = ok ? 'ok' : 'fail'; li.querySelector('b').textContent = ok ? '✓' : '✗'; li.querySelector('em').textContent = note; };
-[['lib', 'three.js and game modules load'], ['webgl', 'WebGL renders'], ['glb', 'Model loads through the loader'], ['clips', 'All 7 clips found'], ['play', 'Every clip plays through the actor'], ['timing', 'Clip lengths follow the battle timing'], ['fps', 'Frame rate']].forEach(([k, l]) => check(k, l));
+[['lib', 'three.js and game modules load'], ['webgl', 'WebGL renders'], ['glb', 'Model loads through the loader'], ['budget', 'Under the triangle budget'], ['clips', 'All 7 clips found'], ['play', 'Every clip plays through the actor'], ['timing', 'Clip lengths follow the battle timing'], ['fps', 'Frame rate']].forEach(([k, l]) => check(k, l));
 const fail = (msg) => { const f = document.getElementById('fallback'); f.style.display = 'grid'; f.textContent = msg; };
 window.__animTest = { done: false };
 
@@ -70,8 +74,8 @@ try {
 
 // Scene: dark table, warm key light from upper left, cool fill, isometric orthographic camera.
 const scene = new T.Scene(); scene.background = new T.Color('#0c0a0e');
-scene.add(new T.AmbientLight('#ffffff', 0.35));
-const key = new T.DirectionalLight('#ffd9a0', 2.4); key.position.set(-2.5, 4, 2.5); key.castShadow = true;
+scene.add(new T.HemisphereLight('#fff4e0', '#3a3550', 1.1));
+const key = new T.DirectionalLight('#ffd9a0', 3.0); key.position.set(-2.5, 4, 2.5); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 }); key.shadow.bias = -0.002;
 scene.add(key);
 const fill = new T.DirectionalLight('#3a4a6a', 0.9); fill.position.set(3, 2, -2); scene.add(fill);
@@ -87,22 +91,24 @@ addEventListener('resize', resize); resize();
 let actor;
 try {
   const t0 = performance.now();
-  const inst = await loader.createInstance('rigtest');
+  const inst = await loader.createInstance(MODEL);
+  let tris = 0; inst.root.traverse((o) => { if (o.isMesh && !o.userData.isInk) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   const base = new T.Group();
   const rim = new T.Mesh(new T.CylinderGeometry(0.425, 0.425, 0.06, 64), new T.MeshToonMaterial({ color: '#59c46a' })); rim.position.y = 0.03;
   const top = new T.Mesh(new T.CylinderGeometry(0.405, 0.405, 0.004, 64), new T.MeshToonMaterial({ color: '#6f6a80' })); top.position.y = 0.061;
   rim.receiveShadow = top.receiveShadow = true; base.add(rim, top); inst.root.add(base);
   scene.add(inst.root);
   actor = new A.UnitActor(inst);
-  let tris = 0; inst.root.traverse((o) => { if (o.isMesh && !o.userData.isInk) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-  mark('glb', true, `${Math.round(tris).toLocaleString()} triangles, ${Math.round(performance.now() - t0)} ms`);
+  mark('glb', true, `${MODEL}, ${Math.round(performance.now() - t0)} ms`);
+  mark('budget', tris <= BUDGET, `${Math.round(tris).toLocaleString()} of ${BUDGET.toLocaleString()} triangles`);
+  window.__animTest.tris = Math.round(tris);
   mark('clips', actor.missing.length === 0, actor.missing.length ? 'missing: ' + actor.missing.join(', ') : M.CLIP_NAMES.join(', '));
 } catch (e) { mark('glb', false, String(e.message || e)); fail('The model could not load.'); throw e; }
 
 // Deterministic checks on a second, hidden copy: step the mixer in fixed frames and measure, in real
 // time, how long each one-shot clip takes at each battle speed. Expect target / speed.
 const TESTS = [['Attack', 400], ['Special', 900], ['Hit', 200], ['Death', 650], ['Victory', null]];
-const probe = new A.UnitActor(await loader.createInstance('rigtest'));
+const probe = new A.UnitActor(await loader.createInstance(MODEL));
 const measure = (name, ms, speed) => {
   if (probe.dead) probe.revive();
   let t = 0, done = false; const dt = 1 / 240;
@@ -136,7 +142,22 @@ probe.dispose();
 
 // Interactive controls.
 let speed = 1;
+
 const btns = (id, list, fn) => { const row = document.getElementById(id); for (const [k, l] of list) { const b = document.createElement('button'); b.textContent = l; b.dataset.k = k; b.onclick = () => fn(k, b); row.append(b); } };
+btns('models', [['paladin', 'Iron Vanguard'], ['rigtest', 'Rig test']], (k) => { location.search = '?model=' + k; });
+document.querySelectorAll('#models button').forEach((b) => b.classList.toggle('on', b.dataset.k === MODEL));
+const crowd = [];
+btns('crowd', [['14', 'Show 14 units'], ['1', 'Back to 1']], async (k) => {
+  for (const c of crowd) { scene.remove(c.root); c.dispose(); } crowd.length = 0;
+  if (k === '1') { cam.zoom = 1; cam.updateProjectionMatrix(); return; }
+  const clipCycle = ['Idle', 'Move', 'Attack', 'Special', 'Hit', 'Victory', 'Idle'];
+  for (let i = 0; i < 13; i++) {
+    const c = new A.UnitActor(await loader.createInstance(MODEL));
+    c.root.position.set((i % 7) - 3, 0, i < 7 ? -1.2 : 1.2); scene.add(c.root); crowd.push(c);
+    c.play(clipCycle[i % clipCycle.length]);
+  }
+  cam.zoom = 0.28; cam.updateProjectionMatrix();
+});
 btns('clips', M.CLIP_NAMES.map((n) => [n, n]), (n) => { if (actor.dead && n !== 'Death') actor.revive(); actor.play(n); });
 btns('moves', [[-1, '← tile'], [0, 'centre'], [1, 'tile →']], (x) => { if (actor.dead) actor.revive(); actor.moveTo(new T.Vector3(+x, 0, 0), 450); });
 btns('speeds', [[1, '1×'], [2, '2×'], [4, '4×']], (k) => { speed = +k; document.querySelectorAll('#speeds button').forEach((b) => b.classList.toggle('on', +b.dataset.k === speed)); });
@@ -147,11 +168,12 @@ let prev = performance.now(), frames = 0, fpsAt = prev;
 renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.1, (now - prev) / 1000); prev = now;
   actor.update(dt, speed);
+  for (const c of crowd) { c.update(dt, speed); if (c.state === 'Idle' && Math.random() < dt * speed) c.play(['Attack', 'Special', 'Hit', 'Attack'][Math.floor(Math.random() * 4)]); }
   renderer.render(scene, cam);
   frames++;
   if (now - fpsAt > 1000) { const fps = Math.round(frames * 1000 / (now - fpsAt)); mark('fps', fps >= 30, `${fps} fps`); frames = 0; fpsAt = now; window.__animTest.fps = fps; }
 });
-window.__animTest = { done: true, actor, passed: playedAll && idleRuns && moveOk && timingOk && actor.missing.length === 0 };
+window.__animTest = { ...window.__animTest, done: true, actor, passed: playedAll && idleRuns && moveOk && timingOk && actor.missing.length === 0, crowd };
 </script>
 </body>
 </html>

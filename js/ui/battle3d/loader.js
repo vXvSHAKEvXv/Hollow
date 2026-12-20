@@ -28,6 +28,8 @@ export function applyToonLook(root) {
   root.updateMatrixWorld(true);
   const meshes = [];
   root.traverse((o) => { if (o.isMesh && !o.userData.isInk) meshes.push(o); });
+  // Parts merged into 'Detail_<bone>' meshes in Blender (eyes, emblems, buckles) never get an outline.
+  const isDetail = (o) => { for (let p = o; p; p = p.parent) { if (/^Detail_/.test(p.name)) return true; if (p.isBone) break; } return false; };
   const toonFor = new Map();
   for (const mesh of meshes) {
     const src = mesh.material;
@@ -44,7 +46,7 @@ export function applyToonLook(root) {
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.geometry.computeBoundingSphere();
     const r = mesh.geometry.boundingSphere.radius * Math.max(...mesh.getWorldScale(new THREE.Vector3()).toArray());
-    if (r < 0.018) continue;                      // tiny details stay crisp, as in the Blender renders
+    if (r < 0.018 || isDetail(mesh)) continue;   // tiny details stay crisp, as in the Blender renders
     const ws = mesh.getWorldScale(new THREE.Vector3());
     const world = Math.min(0.007, Math.max(0.0025, r * 0.035));
     const width = Math.max(0.0005, Math.round(world / ((ws.x + ws.y + ws.z) / 3) / 0.0005) * 0.0005);   // few shader variants

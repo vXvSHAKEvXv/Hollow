@@ -38,6 +38,7 @@ BONES += [
 ]
 BONE_AT = {n: (Vector(h), Vector(t)) for n, h, t, p in BONES}
 CLIPS = ('Idle', 'Move', 'Attack', 'Special', 'Hit', 'Death', 'Victory')
+STILL_FRAMES = [('Idle', 31), ('Move', 8), ('Attack', 8), ('Special', 20), ('Hit', 3), ('Death', 21), ('Victory', 10)]
 
 
 def _ctx():
@@ -90,14 +91,34 @@ def attach_all(rules, default='spine1'):
         attach(o, bone)
 
 
+def aim(direction):
+    """Pose value that points a bone along a world direction (x, y, z), whatever its parents are doing.
+    The figure faces -Y, +Z is up and the character's right hand side is -X."""
+    return ('aim', tuple(direction))
+
+
+def _aim(pb, direction):
+    pb.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
+    cur = pb.matrix.to_3x3()                       # armature space = world (the armature is not moved)
+    q = cur.col[1].normalized().rotation_difference(Vector(direction).normalized())
+    pb.rotation_euler = (cur.inverted() @ q.to_matrix() @ cur).to_euler('XYZ')
+
+
 def _pose(p):
     for pb in arm.pose.bones:
         pb.rotation_euler = (0, 0, 0); pb.location = (0, 0, 0)
+    aims = {}
     for k, v in p.items():
         if k == 'hips_up':
             arm.pose.bones['hips'].location = (0, v, 0)      # bone-local Y is up for the hips
+        elif isinstance(v, tuple) and v and v[0] == 'aim':
+            aims[k] = v[1]
         else:
             arm.pose.bones[k].rotation_euler = tuple(R(a) for a in (v if isinstance(v, tuple) else (v, 0, 0)))
+    for n, h, t, par in BONES:                       # parents first, so children aim from the posed parent
+        if n in aims: _aim(arm.pose.bones[n], aims[n])
+    bpy.context.view_layer.update()
 
 
 def clip(name, keys):
@@ -141,6 +162,49 @@ def standard_clips(prop_arm='R'):
                      (30, {f'upper_arm_{w}': -175, 'hips_up': 0.03, 'head': -12}), (46, {f'upper_arm_{w}': -175, 'head': -8})])
 
 
+def curves_to_meshes():
+    """Replace every curve part with an equivalent mesh (needed before merging)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in list(col.objects):
+        if o.type != 'CURVE': continue
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        name, mw = o.name, o.matrix_world.copy()
+        bpy.data.objects.remove(o, do_unlink=True)
+        n = bpy.data.objects.new(name, me); col.objects.link(n)
+        n.matrix_world = mw
+
+
+def merge_by_bone(detail_prefixes=()):
+    """Join the parts on each bone into one mesh, so a unit costs a few draw calls instead of dozens.
+    Parts whose names start with a detail prefix go into a separate 'Detail_<bone>' mesh that gets no
+    ink outline; everything else becomes 'Body_<bone>'. Modifiers are applied first."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    groups = {}
+    for o in list(col.objects):
+        if o.parent is not arm or o.type != 'MESH': continue
+        if o.modifiers:
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+            o.modifiers.clear(); o.data = me
+        detail = o.name.startswith(tuple(detail_prefixes))
+        groups.setdefault((o.parent_bone, detail), []).append(o)
+    for (bone, detail), objs in groups.items():
+        head = objs[0]
+        if len(objs) > 1:
+            with bpy.context.temp_override(active_object=head, object=head, selected_objects=objs, selected_editable_objects=objs):
+                bpy.ops.object.join()
+        head.name = f"{'Detail' if detail else 'Body'}_{bone}"
+        for p in head.data.polygons: p.use_smooth = True
+    bpy.context.view_layer.update()
+
+
+def triangle_count():
+    n = 0
+    for o in col.objects:
+        if o.parent is arm and o.type == 'MESH':
+            n += sum(len(p.vertices) - 2 for p in o.data.polygons)
+    return n
+
+
 def _flat_material(m):
     """A plain Principled copy of a kit toon material, which glTF can export."""
     flat = bpy.data.materials.get(m.name + '_flat') or bpy.data.materials.new(m.name + '_flat')
@@ -164,8 +228,9 @@ def export_glb(path):
     parts = [o for o in col.objects if o.parent is arm]
     swaps = []
     for o in parts:
-        if o.data and len(o.data.materials) and o.data.materials[0]:
-            swaps.append((o, o.data.materials[0])); o.data.materials[0] = _flat_material(o.data.materials[0])
+        for i, m in enumerate(o.data.materials if o.data else []):
+            if m and not m.name.endswith('_flat') and m.name != getattr(INK, 'name', None):
+                swaps.append((o, i, m)); o.data.materials[i] = _flat_material(m)
     vl = bpy.context.view_layer
     for o in vl.objects: o.select_set(False)
     arm.select_set(True)
@@ -175,7 +240,7 @@ def export_glb(path):
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=False,
                                   export_animations=True, export_cameras=False, export_lights=False, export_yup=True)
     finally:
-        for o, m in swaps: o.data.materials[0] = m
+        for o, i, m in swaps: o.data.materials[i] = m
     print('EXPORTED', path, os.path.getsize(path))
 
 
@@ -186,7 +251,7 @@ def render_clip_stills(folder, prefix, res=512):
     ad = arm.animation_data
     tracks = {t.name: t for t in ad.nla_tracks}
     for t in tracks.values(): t.mute = True
-    for name, frame in (('Idle', 31), ('Move', 8), ('Attack', 8), ('Special', 20), ('Hit', 3), ('Death', 21), ('Victory', 10)):
+    for name, frame in STILL_FRAMES:
         tracks[name].mute = False
         sc.frame_set(frame)
         sc.render.filepath = os.path.join(folder, f'{prefix}_{name}.png')
