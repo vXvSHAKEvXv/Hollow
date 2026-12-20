@@ -268,6 +268,17 @@ kbd{font:700 11px/1 "Alegreya Sans",sans-serif;border:1px solid #6b5636;border-r
 @keyframes banner{0%{opacity:0;margin-top:-20px}15%{opacity:1;margin-top:-40px}80%{opacity:1}100%{opacity:0;margin-top:-50px}}
 .paused-veil{position:absolute;inset:0;display:grid;place-items:center;background:#0006;z-index:20;font:700 28px Cinzel,serif;color:var(--gold2);letter-spacing:.2em;pointer-events:none}
 .seed{margin:0}
+.board.board3d .cell{visibility:hidden}.board.board3d .midline{display:none}
+.board3d-canvas{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:8px;display:block}
+.board3d-canvas.loading{visibility:hidden}
+.bunit.u3d{width:calc(100%/7*.74);height:12px;transform:translate(-50%,-100%);transition:none}
+.bunit.u3d .bars{top:0;left:0;right:0}
+.bunit.u3d .stars{bottom:auto;top:12px}
+.bunit.u3d .castbar{left:0;right:0;bottom:auto;top:-7px}
+.bunit.u3d .status-row{flex-direction:row;top:-16px;right:auto;left:0}
+.bunit.u3d .stun-ico{top:-30px}
+.bunit.u3d.stealthed{opacity:.55}
+.note3d{margin:0;color:var(--gold2)}
 .result{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(#000a,#000d);border-radius:12px;animation:fadein .4s;padding:10px}
 .result-card{width:min(400px,100%);max-height:100%;overflow:auto;padding:16px;border-radius:12px;background:linear-gradient(#211a22,#120e14);border:1px solid var(--gold);text-align:center}
 .result-title{font:900 38px Cinzel,serif;color:var(--gold2);text-shadow:0 0 24px #d9a94a99}

@@ -14,12 +14,14 @@ export const CLIP_DEFAULT_MS = { Attack: 400, Special: 900, Hit: 200, Death: 650
 export const MODELS = {
   // Phase 2 pipeline test: a simple Iron Vanguard stand-in. Not linked to any unit.
   rigtest: { file: 'assets/models/units/unit_rigtest.glb', scale: 1, rig: 'biped_large', weapon: 'R' },
-  // Phase 3 prototype: Iron Vanguard, the art for Ironbound Paladin. Linked to the unit in Phase 4.
+  // Iron Vanguard: the art for Ironbound Paladin (Phase 3 prototype).
   paladin: { file: 'assets/models/units/unit_paladin.glb', scale: 1, rig: 'biped_large', weapon: 'R' },
 };
 
-// Unit id -> model key. Empty until a finished model replaces a unit's card in the 3D view (Phase 4).
-export const UNIT_MODEL = {};
+// Unit id -> model key. Units not listed here stand in the 3D view as their portrait card.
+export const UNIT_MODEL = {
+  paladin: 'paladin',   // Ironbound Paladin -> Iron Vanguard
+};
 
 export function modelFor(defId) {
   const key = UNIT_MODEL[defId];

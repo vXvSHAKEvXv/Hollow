@@ -1,0 +1,30 @@
+// The 3D board's fixed camera, as plain math (no three.js), so the 2D overlay can place damage numbers,
+// health bars and banners over the 3D scene without loading the 3D code.
+//
+// Board space: one tile = 1 unit. Column c sits at x = c - 3, row r at z = r - 3.5 (enemy rows 0-3 are
+// far from the camera, your rows 4-7 are near). y is up.
+import { GRID_ROWS, GRID_COLS } from '../../logic/combat.js';
+
+export const ELEVATION = 54 * Math.PI / 180;            // camera angle above the board
+export const HALF_W = 3.85;                              // half the view width, in tiles
+export const HALF_H = HALF_W * GRID_ROWS / GRID_COLS;    // the board box keeps the 2D board's 7:8 shape
+export const TARGET = { x: 0, y: 0.6, z: 0.1 };           // nudged so back-row heads and the front edge both fit
+
+const S = Math.sin(ELEVATION), C = Math.cos(ELEVATION);
+
+export const cellWorld = (r, c) => ({ x: c - (GRID_COLS - 1) / 2, y: 0, z: r - (GRID_ROWS - 1) / 2 });
+
+// A board-space point -> position in the board box, in percent (0,0 = top left).
+export function project(p) {
+  const dx = p.x - TARGET.x, dy = p.y - TARGET.y, dz = p.z - TARGET.z;
+  const sx = dx / HALF_W;
+  const sy = (dy * C - dz * S) / HALF_H;
+  return { x: (sx + 1) * 50, y: (1 - sy) * 50 };
+}
+
+export const projectCell = (r, c, height = 0) => { const w = cellWorld(r, c); w.y = height; return project(w); };
+
+// Where the camera sits, for three.js.
+export function cameraPose(distance = 30) {
+  return { x: TARGET.x, y: TARGET.y + S * distance, z: TARGET.z + C * distance };
+}

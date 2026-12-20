@@ -8,6 +8,7 @@ import { makeBattle } from '../logic/run.js';
 import { step, runToEnd, battleSummary, isGuarded, TICK_MS, MOVE_MS, GRID_ROWS, GRID_COLS } from '../logic/combat.js';
 import { UNIT_BY_ID, RARITY } from '../data/units.js';
 import { STATUS_INFO } from '../data/abilities.js';
+import { projectCell, project } from './battle3d/camera.js';
 
 const SPEEDS = [1, 2, 4];
 const pctX = (c) => ((c + 0.5) / GRID_COLS) * 100;
@@ -18,6 +19,17 @@ const STYLE_COLORS = {
   lightning: '#9fd4ff', bolt: '#7fb2ff', fireball: '#ff7a2f', sunshot: '#fff0a8', heavy: '#c6ff8a',
 };
 const MOVE_DUR = { walk: MOVE_MS, kite: 300, dash: 140, leap: 220, charge: 200, blink: 0, pulled: 220, pushed: 200, flee: 380 };
+// The 3D view is an optional preview. three.js and the models load only when it is switched on.
+const VIEW_KEY = 'hollow-crown-view';
+const savedView = () => { try { return localStorage.getItem(VIEW_KEY) === '3d'; } catch (e) { return false; } };
+const keepView = (on) => { try { localStorage.setItem(VIEW_KEY, on ? '3d' : '2d'); } catch (e) { /* storage unavailable */ } };
+const FX_DOM_3D = new Set(['num', 'banner']);   // in 3D, the rest of the effects are drawn by the 3D board
+let webgl = null;
+const webglOk = () => {
+  if (webgl == null) { try { const c = document.createElement('canvas'); webgl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { webgl = false; } }
+  return webgl;
+};
+
 const STATUS_GLYPH = { burn: '▲', poison: '●', bleed: '◆', weaken: '▼', taunt: '!', root: '#', empower: '✦', haste: '»', molten: '▲', blind: '◌', unstoppable: '■', stealth: '◐', ambush: '✧', protected: '◈', fear: '?', fury: '✹', marked: '⊕', spellblade: '✶' };
 
 export function BattleView({ state, dispatch }) {
@@ -31,6 +43,11 @@ export function BattleView({ state, dispatch }) {
   const [hoverId, setHoverId] = useState(null);
   const [hoverRect, setHoverRect] = useState(null);
   const [runId, setRunId] = useState(0);
+  const [view3d, setView3d] = useState(() => savedView() && webglOk());
+  const [ready3d, setReady3d] = useState(false);
+  const [note3d, setNote3d] = useState(null);
+  const canvasRef = useRef(null);
+  const board3dRef = useRef(null);
   const speedRef = useRef(1); speedRef.current = speed;
   const pausedRef = useRef(false); pausedRef.current = paused;
 
@@ -192,6 +209,7 @@ export function BattleView({ state, dispatch }) {
       }
     }
     fxRef.current = fx.filter((f) => b.time - f.born < f.life);
+    board3dRef.current?.onEvents(events);
   }
 
   // Main loop: advance the fixed-tick simulation at the chosen speed.
@@ -208,12 +226,43 @@ export function BattleView({ state, dispatch }) {
         }
       }
       fxRef.current = fxRef.current.filter((f) => b.time - f.born < f.life);
+      const board3d = board3dRef.current;
+      if (board3d) {
+        try { board3d.frame(pausedRef.current ? 0 : dt / 1000, speedRef.current, visRef.current, fxRef.current); }
+        catch (err) { console.error('[3D] frame failed, back to 2D', err); drop3d('The 3D view hit an error, so the battle is back in 2D.'); }
+      }
       setFrame((f) => (f + 1) % 1e9);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [b]);
+
+  // Start the 3D board when the switch is on; fall back to 2D if anything fails.
+  useEffect(() => {
+    if (!view3d) return undefined;
+    let board = null, gone = false;
+    import('./battle3d/board3d.js').then(({ Board3D }) => {
+      if (gone || !canvasRef.current) return;
+      board = new Board3D(canvasRef.current);
+      board.reset(battleRef.current);
+      board3dRef.current = board;
+      setReady3d(true);
+    }).catch((err) => { console.error('[3D] could not start', err); if (!gone) drop3d('The 3D view could not start here, so the battle is shown in 2D.'); });
+    return () => { gone = true; board3dRef.current = null; setReady3d(false); board?.dispose(); };
+  }, [view3d]);
+
+  // Replay builds a new battle: the 3D board starts over with it.
+  useEffect(() => { board3dRef.current?.reset(b); }, [b]);
+
+  function drop3d(text) {
+    board3dRef.current = null;
+    setView3d(false); keepView(false); setNote3d(text);
+  }
+  function toggle3d() {
+    const on = !view3d;
+    setView3d(on); keepView(on); setNote3d(null);
+  }
 
   useEffect(() => {
     const onKey = (e) => {
@@ -236,6 +285,13 @@ export function BattleView({ state, dispatch }) {
   const vis = visRef.current;
   const hovered = hoverId != null ? b.units[hoverId] : null;
   const shaking = b.time - vis.shakeAt < 300;
+  const is3d = view3d && ready3d;
+  // Where something sits in the board box, in percent: grid math in 2D, the 3D camera in 3D.
+  const at = (r, c, height = 0.9) => (is3d ? projectCell(r, c, height) : { x: pctX(c), y: pctY(r) });
+  const unitAt = (u, height) => {
+    const w = is3d ? board3dRef.current?.unitWorld(u.id) : null;
+    return w ? project({ x: w.x, y: height, z: w.z }) : at(u.r, u.c, height);
+  };
 
   return h('div', { className: 'battle' },
     h('div', { className: 'battle-bar' },
@@ -245,33 +301,37 @@ export function BattleView({ state, dispatch }) {
         h('button', { className: cx('btn small', paused && 'on'), onClick: () => setPaused((p) => !p), disabled: b.over, 'aria-pressed': paused }, paused ? 'Resume' : 'Pause'),
         SPEEDS.map((s) => h('button', { key: s, className: cx('btn small', speed === s && 'on'), onClick: () => setSpeed(s), 'aria-pressed': speed === s }, `${s}×`)),
         h('button', { className: 'btn small', onClick: skip, disabled: b.over }, 'Skip'),
-        h('button', { className: 'btn small ghost', onClick: replay, title: 'Replays the identical battle from the same seed' }, 'Replay'))),
+        h('button', { className: 'btn small ghost', onClick: replay, title: 'Replays the identical battle from the same seed' }, 'Replay'),
+        h('button', { className: cx('btn small', view3d && 'on'), onClick: toggle3d, disabled: !webglOk(), 'aria-pressed': view3d,
+          title: webglOk() ? '3D battle view (preview). Units without a model yet appear as cards.' : 'This browser cannot show 3D' }, '3D'))),
     h('div', { className: 'battle-main' },
       h('div', { className: 'board-wrap' },
-        h('div', { key: shaking ? `s${vis.shakeAt}` : 'still', className: cx('board battle-board', shaking && 'shake') },
+        h('div', { key: shaking ? `s${vis.shakeAt}` : 'still', className: cx('board battle-board', shaking && 'shake', is3d && 'board3d') },
           Array.from({ length: GRID_ROWS * GRID_COLS }, (_, i) => {
             const r = Math.floor(i / GRID_COLS), c = i % GRID_COLS;
             return h('div', { key: i, className: cx('cell', r < 4 ? 'enemy' : 'player', (r + c) % 2 && 'alt') });
           }),
           h('div', { className: 'midline' }),
+          view3d ? h('canvas', { ref: canvasRef, className: cx('board3d-canvas', !ready3d && 'loading'), 'aria-label': '3D battlefield' }) : null,
           h('div', { className: 'layer' },
             // Ground effects first so units stand on top of them.
-            fxRef.current.filter((f) => f.kind === 'cells').map((f) => f.cells.map((cell, i) =>
+            is3d ? null : fxRef.current.filter((f) => f.kind === 'cells').map((f) => f.cells.map((cell, i) =>
               h('div', { key: `${f.id}-${i}`, className: cx('fxcell', f.variant), style: { left: `${(cell.c / GRID_COLS) * 100}%`, top: `${(cell.r / GRID_ROWS) * 100}%`, '--pc': f.color, ...anim(f) } }))),
-            fxRef.current.filter((f) => f.kind === 'afterimage').map((f) =>
+            is3d ? null : fxRef.current.filter((f) => f.kind === 'afterimage').map((f) =>
               h('div', { key: f.id, className: cx('afterimage', f.ally ? 'ally' : 'foe'), style: { left: `${pctX(f.c)}%`, top: `${pctY(f.r)}%`, ...anim(f) } }, h(Portrait, { defId: f.defId, size: 60 }))),
             b.units.map((u) => renderUnit(u)),
-            h('svg', { className: 'beams', viewBox: `0 0 ${GRID_COLS} ${GRID_ROWS}`, preserveAspectRatio: 'none' },
+            is3d ? null : h('svg', { className: 'beams', viewBox: `0 0 ${GRID_COLS} ${GRID_ROWS}`, preserveAspectRatio: 'none' },
               fxRef.current.filter((f) => f.kind === 'beam').map((f) => h('polyline', {
                 key: f.id, className: cx('beam', f.zigzag && 'zig'),
                 points: beamPoints(f.points, f.zigzag, f.born),
                 style: { '--pc': f.color, stroke: f.color, ...anim(f) },
               }))),
-            fxRef.current.map((f) => renderFx(f)),
+            (is3d ? fxRef.current.filter((f) => FX_DOM_3D.has(f.kind)) : fxRef.current).map((f) => renderFx(f)),
           ),
           paused && !b.over ? h('div', { className: 'paused-veil' }, h('span', null, 'Paused')) : null,
           b.over ? h(BattleResult, { b, onCollect: collect, onReplay: replay }) : null,
         ),
+        note3d ? h('p', { className: 'note3d small', role: 'status' }, note3d) : null,
         h('p', { className: 'seed muted small' }, `Battle seed ${b.seed.toString(16).toUpperCase()} · deterministic — Replay re-runs the identical fight`),
       ),
       h(CombatLog, { entries: logRef.current }),
@@ -280,6 +340,7 @@ export function BattleView({ state, dispatch }) {
   );
 
   function renderUnit(u) {
+    if (is3d) return renderUnit3d(u);
     const v = vis[u.id] || {};
     const deadFor = !u.alive ? (v.died != null ? b.time - v.died : 9999) : -1;
     if (deadFor > 600) return null;
@@ -322,12 +383,41 @@ export function BattleView({ state, dispatch }) {
     );
   }
 
+  // In 3D the model or card is on the canvas; this is just its health and mana bars, statuses and stars.
+  function renderUnit3d(u) {
+    if (!u.alive) return null;
+    const v = vis[u.id] || {};
+    const def = UNIT_BY_ID[u.defId];
+    const p = unitAt(u, board3dRef.current?.overlayHeight(u.id) ?? (u.boss ? 1.8 : 1.45));
+    const casting = !!u.casting;
+    const castPct = casting && v.castMs ? Math.min(100, ((b.time - v.castAt) / v.castMs) * 100) : 0;
+    const guarded = isGuarded(b, u);
+    const statuses = [...new Set(u.effects.map((e) => e.kind))];
+    return h('div', {
+      key: u.id,
+      className: cx('bunit u3d', u.side === 0 ? 'ally' : 'foe', u.boss && 'boss', casting && 'casting', u.stun > 0 && 'stunned', u.effects.some((e) => e.kind === 'stealth') && 'stealthed'),
+      style: { left: `${p.x}%`, top: `${p.y}%`, '--rar': RARITY[def.cost].color, '--cc': STYLE_COLORS[v.castStyle] || '#7fb2ff' },
+      onMouseEnter: (e) => { setHoverId(u.id); setHoverRect(e.currentTarget.getBoundingClientRect()); },
+      onMouseLeave: () => setHoverId(null),
+    },
+      h('div', { className: 'bars' },
+        h('div', { className: 'hpbar' }, h('i', { style: { width: `${Math.max(0, (u.hp / u.maxHp) * 100)}%` } }), u.shield > 0 ? h('s', { style: { width: `${Math.min(100, (u.shield / u.maxHp) * 100)}%` } }) : null),
+        h('div', { className: cx('manabar', (u.manaLock > 0 || u.castCd > 0) && 'locked') }, h('i', { style: { width: `${Math.min(100, (u.mana / u.maxMana) * 100)}%` } }))),
+      casting ? h('div', { className: 'castbar' }, h('i', { style: { width: `${castPct}%` } })) : null,
+      h('div', { className: 'status-row' },
+        guarded ? h('span', { className: 'st guard', title: 'Guarded: −20% damage taken' }, '◈') : null,
+        statuses.map((k) => h('span', { key: k, className: 'st', style: { '--sc': STATUS_INFO[k]?.color }, title: STATUS_INFO[k]?.label }, STATUS_GLYPH[k] || '•'))),
+      h(Stars, { star: u.star, size: 'xs' }),
+      u.stun > 0 ? h('div', { className: 'stun-ico' }, '✦ ✦') : null,
+    );
+  }
+
   function renderFx(f) {
     const a = anim(f);
     switch (f.kind) {
       case 'num': {
-        const follow = f.follow != null ? b.units[f.follow] : null;
-        return h('div', { key: f.id, className: cx('dmgnum', f.cls), style: { left: `calc(${pctX(f.c)}% + ${f.jitter}px)`, top: `calc(${pctY(f.r)}% - ${f.dy || 0}px)`, ...a } },
+        const p = at(f.r, f.c, 0.85);
+        return h('div', { key: f.id, className: cx('dmgnum', f.cls), style: { left: `calc(${p.x}% + ${f.jitter}px)`, top: `calc(${p.y}% - ${f.dy || 0}px)`, ...a } },
           f.text, f.tag ? h('small', { className: f.tag.toLowerCase() }, f.tag) : null);
       }
       case 'proj': {
@@ -347,8 +437,8 @@ export function BattleView({ state, dispatch }) {
           Array.from({ length: 8 }, (_, i) => h('i', { key: i, style: { '--a': `${i * 45}deg` } })));
       case 'banner': {
         const u = f.follow != null ? b.units[f.follow] : null;
-        const r = u ? u.r : f.r, c = u ? u.c : f.c;
-        return h('div', { key: f.id, className: 'ab-banner', style: { left: `${pctX(c)}%`, top: `${pctY(r)}%`, '--pc': f.color, ...a } }, f.text);
+        const p = u ? unitAt(u, (board3dRef.current?.overlayHeight(u.id) ?? 1.45) + 0.45) : at(f.r, f.c, 1.9);
+        return h('div', { key: f.id, className: 'ab-banner', style: { left: `${p.x}%`, top: `${p.y}%`, '--pc': f.color, ...a } }, f.text);
       }
       default: return null;
     }
