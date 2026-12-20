@@ -146,6 +146,7 @@ function speciesLayer(species, p, phase) {
 
 // Rendered artwork (see ART_DIRECTION.md). Units listed here use the image instead of the procedural bust.
 export const UNIT_ART = {
+  sig_aldric: 'assets/units/unit_aldric_portrait.webp',
   sig_grimble: 'assets/units/unit_grimble_portrait.webp',
 };
 
