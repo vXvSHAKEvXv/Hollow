@@ -241,7 +241,6 @@ torus('Quiver_strap', 'leather', (0, 0.02, 0.5), 0.175, 0.011, (R(10), R(-38), 0
 # ================= TAIL =================
 tail = [(0.0, 0.13, 0.33), (0.05, 0.28, 0.24), (0.2, 0.32, 0.27), (0.29, 0.25, 0.4), (0.27, 0.17, 0.5), (0.2, 0.15, 0.53)]
 curve('Tail', 'fur', tail, 0.03, [1.0, 0.95, 0.9, 0.8, 0.65, 0.4])
-sphere('Tail_tip', 'cream', (0.215, 0.155, 0.525), (0.026, 0.026, 0.03), seg=16)
 for k, t in enumerate((0.3, 0.55)):
     p = Vector(tail[2]).lerp(Vector(tail[3]), t) if k else Vector(tail[1]).lerp(Vector(tail[2]), 0.6)
     sphere(f'Tail_stripe_{k}', 'fur_dk', tuple(p), (0.033, 0.033, 0.012), (R(70), 0, R(40 + 30 * k)), seg=16)
@@ -259,7 +258,7 @@ for s, sd in ((-1, 'L'), (1, 'R')):
     sphere(f'Eye_{sd}_pupil', 'pupil', (0.056 * s, -0.142, 0.803), (0.008, 0.005, 0.025), seg=12)
     sphere(f'Eye_{sd}_shine', 'white', (0.048 * s, -0.146, 0.82), (0.008, 0.004, 0.008), seg=12)
     sphere(f'Eye_{sd}_lid', 'fur', (0.06 * s, -0.122, 0.843), (0.05, 0.03, 0.022), (R(-14), 0, R(-12 * s)))
-    cone(f'Brow_{sd}', 'fur_dk', (0.065 * s, -0.125, 0.872), 0.014, 0.004, 0.06, (0, R(90 * s), R(10 * s)), (1, 1, 1))
+    cone(f'Brow_{sd}', 'fur_dk', (0.064 * s, -0.127, 0.866), 0.015, 0.004, 0.064, (0, R(42 if s > 0 else -76), 0))  # angled to read smug from the board camera
     # ears: big, pink inside, cream tufts
     cone(f'Ear_{sd}', 'fur', (0.112 * s, 0.0, 0.925), 0.068, 0.005, 0.17, (R(-6), R(24 * s), 0))
     cone(f'Ear_{sd}_inner', 'pink', (0.108 * s, -0.025, 0.92), 0.042, 0.003, 0.12, (R(-6), R(24 * s), 0))
@@ -280,7 +279,7 @@ cone('Hat_crown', 'plum', (0, 0.025, 0.975), 0.1, 0.075, 0.11, (R(-12), R(4), 0)
 sphere('Hat_top', 'plum', (0, 0.037, 1.03), (0.075, 0.075, 0.025))
 torus('Hat_band', 'gold', (0, 0.017, 0.94), 0.098, 0.013, (R(-12), R(4), 0))
 coin('Hat_badge', (0, -0.08, 0.955), (R(78), 0, 0), 0.032)
-curve('Hat_feather', 'red', [(0.07, 0.05, 0.96), (0.13, 0.09, 1.04), (0.17, 0.17, 1.1), (0.2, 0.26, 1.12)], 0.022, [0.5, 1.0, 0.8, 0.2])
+curve('Hat_feather', 'red', [(0.07, 0.05, 0.955), (0.11, 0.09, 1.0), (0.13, 0.14, 1.03), (0.14, 0.19, 1.04)], 0.02, [0.5, 1.0, 0.75, 0.2])
 
 # ================= HEAD RIG: bigger head, tilted up and turned toward the board camera =================
 neck = bpy.data.objects.new('Head_pivot', None); col.objects.link(neck)
