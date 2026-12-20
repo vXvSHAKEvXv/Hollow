@@ -2,7 +2,6 @@
 # Silhouette: a crouched lunge, deep green hood with elf ears through it, a mask over the lower face,
 # glowing green eyes and twin curved daggers (Assassin cue, Twin Fangs relic); a cloak and scarf
 # streaming back and leaves whirling round her (Tempest, "Gone before the leaves fall").
-# Base: mossy forest floor with a root, fallen leaves and a red mushroom.
 import bpy, math, os
 from mathutils import Vector
 
@@ -23,25 +22,9 @@ materials({
     'white':   ('#fffaf0', 0.6),
     'iris':    ('#7dff6a', 0.8, '#c6ff8a', 1.4),
     'pupil':   '#1c0f14',
-    'moss':    '#4f7a3a',
     'leaf':    '#8fd44f',
     'leaf2':   '#f2a33a',
-    'mush':    '#e0443c',
-    'stem':    '#f4ead2',
-    'grass':   '#6ccf4b',
-    'rim':     ('#59c46a', 0.3),
 }, 'KAE')
-
-# ================= BASE: forest floor =================
-ally_base('moss')
-curve('Root', 'leather', [(-0.38, 0.1, 0.07), (-0.25, 0.2, 0.08), (-0.12, 0.25, 0.07), (0.0, 0.33, 0.066)], 0.022, [1.2, 1.0, 0.8, 0.4])
-cyl('Mush_stem', 'stem', (0.3, 0.06, 0.09), 0.012, 0.055, verts=16)
-sphere('Mush_cap', 'mush', (0.3, 0.06, 0.118), (0.04, 0.04, 0.025), seg=20)
-for k, (dx, dy) in enumerate([(0.015, -0.02), (-0.018, -0.012), (0.0, 0.02)]):
-    sphere(f'Mush_dot_{k}', 'stem', (0.3 + dx, 0.06 + dy, 0.138), (0.007, 0.007, 0.004), seg=10)
-for i, (x, y, rz, m) in enumerate([(0.2, -0.27, 0.4, 'leaf'), (-0.28, -0.12, 1.3, 'leaf2'), (0.08, -0.34, 2.0, 'leaf2'), (-0.05, 0.22, 2.6, 'leaf')]):
-    sphere(f'Ground_leaf_{i}', m, (x, y, 0.066), (0.032, 0.016, 0.004), (0, 0, rz), seg=12)
-grass_tufts([(0.33, -0.1, 0.3), (-0.33, -0.02, 1.0), (0.18, 0.28, 2.0)])
 
 # ================= LEGS: crouched lunge =================
 taper('Thigh_L', 'cloak_dk', (-0.07, 0.0, 0.33), (-0.12, -0.11, 0.22), 0.05, 0.042)

@@ -1,4 +1,4 @@
-// Units that have no 3D model yet stand on the 3D board as a portrait card on a base.
+// Units that have no 3D model yet stand on the 3D board as a portrait card, straight on the tile.
 // CardActor has the same interface as UnitActor (play, moveTo, face, revive, update, dispose), so the board
 // treats both the same; its seven "clips" are small procedural moves instead of skeletal animation.
 import * as THREE from '../../../vendor/three-r187.js';
@@ -58,14 +58,14 @@ export class CardActor {
   constructor({ defId, rarityColor, scale = 1, cameraQuaternion }) {
     this.root = new THREE.Group();
     this.pivot = new THREE.Group();                 // turned to face the camera, so the card always reads
-    this.pivot.position.y = 0.07;
+    this.pivot.position.y = 0.06;
     this.camQ = cameraQuaternion;
     this.tilt = new THREE.Group();                  // falls over on death
     this.body = new THREE.Group();                  // lunges, hops and shakes
     this.pivot.add(this.tilt); this.tilt.add(this.body);
     this.root.add(this.pivot);
     const s = 0.84 * scale;
-    this.top = 0.07 + 0.02 + s + 0.045;   // top edge of the frame above the base, for the overlay
+    this.top = 0.06 + 0.02 + s + 0.045;   // top edge of the frame above the tile, for the overlay
     this.mats = [];
     const layer = (w, color, z, map) => {
       const m = new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true });

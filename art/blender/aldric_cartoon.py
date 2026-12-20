@@ -107,11 +107,6 @@ M = {
     'white':  toon('ALD_white', '#fffaf0', 0.6),
     'iris':   toon('ALD_iris_blue', '#3f8fff', 0.8, '#9fd0ff', 0.6),
     'pupil':  toon('ALD_pupil', '#1c0f14'),
-    'halo':   toon('ALD_halo', '#fff4c2', 0.0, '#fff4c2', 3.0),
-    'stone':  toon('ALD_base_flagstone', '#6f6a80'),
-    'brick':  toon('ALD_wall_stone', '#b8ab98'),
-    'grass':  toon('ALD_grass', '#6ccf4b'),
-    'rim':    toon('ALD_base_rim_ally', '#59c46a', 0.3),
 }
 INK = ink()
 
@@ -190,19 +185,6 @@ def sun_emblem(prefix, center, r, ray_len, mat='gold'):
         ray.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); ray.scale = (1, 0.35, 1)
         parts.append(ray)
     return parts
-
-# ================= BASE: flagstones and a broken stretch of the Last Wall =================
-cyl('Base_rim', 'rim', (0, 0, 0.03), 0.425, 0.06, verts=96)
-bpy.context.active_object.modifiers.new('Bevel', 'BEVEL').width = 0.012
-cyl('Base_top', 'stone', (0, 0, 0.061), 0.405, 0.004, verts=96)
-for i, (x, y, z, sx, sy, sz, rz) in enumerate([
-        (-0.27, 0.16, 0.095, 0.15, 0.08, 0.065, 25), (-0.12, 0.27, 0.095, 0.15, 0.08, 0.065, 35),
-        (-0.21, 0.22, 0.16, 0.14, 0.075, 0.06, 30), (0.03, 0.31, 0.09, 0.12, 0.07, 0.055, 40),
-        (0.27, -0.18, 0.08, 0.07, 0.06, 0.035, 10)]):
-    box(f'Wall_stone_{i}', 'brick', (x, y, z), (sx, sy, sz), (0, 0, R(rz)), 0.012)
-for i, (x, y, rz) in enumerate([(0.3, 0.05, 0.4), (-0.3, -0.12, 1.4), (0.1, -0.33, 2.2)]):
-    for k, (dx, dy, tilt) in enumerate([(0, 0, 0), (0.015, 0.01, 18), (-0.014, 0.008, -18)]):
-        cone(f'Base_grass_{i}_{k}', 'grass', (x + dx, y + dy, 0.09), 0.012, 0.0, 0.06, (R(tilt), R(tilt * 0.6), rz))
 
 # ================= LEGS =================
 for s, sd in ((-1, 'L'), (1, 'R')):
@@ -298,7 +280,7 @@ bpy.context.view_layer.update()
 
 
 # ================= INK OUTLINES (inverted hull) =================
-SKIP = ('Eye_', 'Base_grass', 'Base_top', 'Halo', 'Chest_sun', 'Shield_sun', 'Banner_sun', 'Shield_band', 'Shield_rim', 'Belt_buckle')
+SKIP = ('Eye_', 'Halo', 'Chest_sun', 'Shield_sun', 'Banner_sun', 'Shield_band', 'Shield_rim', 'Belt_buckle')
 for o in list(col.objects):
     if o.name.startswith(SKIP) or o.name.endswith(('_capA', '_capB')) or o.type not in ('MESH', 'CURVE'):
         continue

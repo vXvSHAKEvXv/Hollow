@@ -1,7 +1,6 @@
 # Hollow Crown unit model: Vexa, the Ember Witch (Infernal / Arcanist, human).
 # Silhouette: tall bent witch hat, staff topped with a burning focus (Arcanist cue), a fireball in her
 # open hand (Pyrestorm, Witch's Kindling), wild red hair, a smile ("She smiles at fire").
-# Base: cracked basalt with glowing lava seams and ember rocks.
 import bpy, math, os
 from mathutils import Vector
 
@@ -23,23 +22,7 @@ materials({
     'iris':   ('#ffb03a', 0.8, '#ffb03a', 1.0),
     'pupil':  '#1c0f14',
     'wood':   '#6b4030',
-    'basalt': '#4a3438',
-    'lava':   ('#ff6a3d', 0.0, '#ff8a2a', 3.0),
-    'rock':   '#6b5a60',
-    'grass':  '#6ccf4b',
-    'rim':    ('#59c46a', 0.3),
 }, 'VEX')
-
-# ================= BASE: basalt, lava seams, ember rocks =================
-ally_base('basalt')
-for i, pts in enumerate([
-        [(-0.3, -0.05, 0.066), (-0.18, -0.1, 0.066), (-0.1, -0.22, 0.066), (0.02, -0.28, 0.066)],
-        [(0.12, 0.3, 0.066), (0.2, 0.18, 0.066), (0.33, 0.12, 0.066)],
-        [(0.15, -0.2, 0.066), (0.26, -0.16, 0.066), (0.32, -0.22, 0.066)]]):
-    curve(f'Lava_seam_{i}', 'lava', pts, 0.008, kind='POLY')
-for i, (x, y, s) in enumerate([(-0.27, 0.17, 0.05), (-0.2, 0.26, 0.035), (0.3, 0.02, 0.04), (0.06, -0.33, 0.03)]):
-    sphere(f'Ember_rock_{i}', 'rock', (x, y, 0.062 + s * 0.6), (s, s * 0.85, s * 0.7), seg=12)
-    sphere(f'Ember_rock_{i}_glow', 'lava', (x, y - s * 0.6, 0.062 + s * 0.6), (s * 0.35, s * 0.2, s * 0.3), seg=10)
 
 # ================= LEGS, DRESS, BODY =================
 for s, sd in ((-1, 'L'), (1, 'R')):

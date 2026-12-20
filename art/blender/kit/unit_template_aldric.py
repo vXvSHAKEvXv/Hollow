@@ -12,7 +12,7 @@ exec(compile(open(KIT, encoding='utf-8').read(), KIT, 'exec'))
 start_unit('Aldric')
 
 # key: hex | (hex, specular 0-1, glow hex, glow strength). Faction colours first (ART_DIRECTION.md), then
-# bright cartoon accents; keep the 'rim' (ally base) and 'grass' keys.
+# bright cartoon accents. No base: the figure stands on nothing (the game puts it on its own tiles).
 materials({
     'armor':   ('#e9edf5', 0.8),
     'steel':   ('#a9b3c8', 0.9),
@@ -26,21 +26,7 @@ materials({
     'white':   ('#fffaf0', 0.6),
     'iris':    ('#3f8fff', 0.8, '#9fd0ff', 0.6),
     'pupil':   '#1c0f14',
-    'halo':    ('#fff4c2', 0.0, '#fff4c2', 3.0),
-    'stone':   '#6f6a80',
-    'brick':   '#b8ab98',
-    'grass':   '#6ccf4b',
-    'rim':     ('#59c46a', 0.3),
 }, 'ALD')
-
-# ================= BASE: flagstones and a broken stretch of the Last Wall =================
-ally_base('stone')
-for i, (x, y, z, sx, sy, sz, rz) in enumerate([
-        (-0.27, 0.16, 0.095, 0.15, 0.08, 0.065, 25), (-0.12, 0.27, 0.095, 0.15, 0.08, 0.065, 35),
-        (-0.21, 0.22, 0.16, 0.14, 0.075, 0.06, 30), (0.03, 0.31, 0.09, 0.12, 0.07, 0.055, 40),
-        (0.27, -0.18, 0.08, 0.07, 0.06, 0.035, 10)]):
-    box(f'Wall_stone_{i}', 'brick', (x, y, z), (sx, sy, sz), (0, 0, R(rz)), 0.012)
-grass_tufts([(0.3, 0.05, 0.4), (-0.3, -0.12, 1.4), (0.1, -0.33, 2.2)])
 
 # ================= LEGS =================
 for s, sd in ((-1, 'L'), (1, 'R')):
@@ -125,9 +111,4 @@ curve('Helm_plume', 'red', [(0, -0.07, 0.93), (0, 0.01, 1.0), (0, 0.11, 1.0), (0
 
 head_rig(('Head', 'Ear_', 'Eye_', 'Brow_', 'Sideburn_', 'Moustache_', 'Cheekguard_', 'Nose', 'Beard', 'Helm'))
 
-# ---- halo of the Celestial faction, behind the head and facing the board camera
-view = Vector((1, -1, 1.15)).normalized()
-halo = torus('Halo', 'halo', tuple(Vector((0.02, 0.02, 0.93)) - view * 0.22), 0.25, 0.012)
-halo.rotation_euler = view.to_track_quat('Z', 'Y').to_euler()
-
-finish('ALD', skip=('Halo', 'Chest_sun', 'Shield_sun', 'Banner_sun', 'Shield_band', 'Shield_rim', 'Belt_buckle'))
+finish('ALD', skip=('Chest_sun', 'Shield_sun', 'Banner_sun', 'Shield_band', 'Shield_rim', 'Belt_buckle'))

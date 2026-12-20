@@ -17,6 +17,7 @@ import { MOVE_MS, GRID_ROWS, GRID_COLS } from '../../logic/combat.js';
 const MOVE_DUR = { walk: MOVE_MS, kite: 300, dash: 140, leap: 220, charge: 200, blink: 0, pulled: 220, pushed: 200, flee: 380 };
 const KEEP_DEAD_MS = 1400;        // a fallen unit stays down this long (battle time), then leaves the board
 const MODEL_SCALE = 1.3;
+const TILE_TOP = 0.06;            // units stand straight on the tiles: no bases
 
 export function webglAvailable() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
@@ -97,15 +98,6 @@ export class Board3D {
     if (w && h) this.renderer.setSize(w, h, false);
   }
 
-  _base(side, boss) {
-    const g = new THREE.Group();
-    const r = boss ? 0.47 : 0.4;
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.02, 0.05, 28), toon('#4a4048'));
-    disc.position.y = 0.085; disc.receiveShadow = true; g.add(disc);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.022, 6, 32), new THREE.MeshBasicMaterial({ color: side === 0 ? '#59c46a' : '#e0443c' }));
-    rim.rotation.x = Math.PI / 2; rim.position.y = 0.11; g.add(rim);
-    return g;
-  }
 
   _place(actor, u) {
     actor.root.position.copy(wpos(u.r, u.c));
@@ -120,7 +112,6 @@ export class Board3D {
       defId: u.defId, rarityColor: RARITY[def.cost]?.color || '#c8b08a',
       scale: u.boss ? 1.25 : u.summon ? 0.8 : 1, cameraQuaternion: this.camera.quaternion,
     });
-    card.root.add(this._base(u.side, u.boss));
     this._place(card, u);
     this.scene.add(card.root);
     const entry = { actor: card, unit: u, deadAt: null };
@@ -132,8 +123,8 @@ export class Board3D {
         if (gen !== this.gen || this.actors.get(u.id) !== entry) return;
         const group = new THREE.Group();
         root.scale.multiplyScalar(MODEL_SCALE * (u.boss ? 1.25 : 1));
+        root.position.y = TILE_TOP;                       // feet on the tile
         group.add(root);
-        group.add(this._base(u.side, u.boss));
         const actor = new UnitActor({ root: group, clips });
         if (actor.missing.length) console.warn(`[3D] ${m.key} is missing clips: ${actor.missing.join(', ')}`);
         group.position.copy(entry.actor.root.position);

@@ -21,7 +21,7 @@ The style was set on 20 December 2026 by the six commander models (Aldric, Vexa,
 Every asset should serve these four ideas, in this order.
 
 1. **Readable first.** Hollow Crown is a strategy game played on a small grid, often at 2× or 4× speed. A player must tell who is who, who is hurt and what just happened in under a second. Clarity beats detail every time.
-2. **Toy soldiers come to life.** Units look like bright, chunky cartoon miniatures on round bases, standing on a candlelit war table. The fantasy is "my little army fights on its own."
+2. **Toy soldiers come to life.** Units look like bright, chunky cartoon miniatures standing straight on the tiles of a candlelit war table. The fantasy is "my little army fights on its own."
 3. **Dark table, bright characters.** The board and the world are dim and quiet. Characters are saturated and colourful, and gold, fire, holy light and spells are brighter still, so the eye always goes to the units and the action.
 4. **Weight and reward.** Every hit, cast and death should feel physical and satisfying, without slowing the game down.
 
@@ -82,7 +82,7 @@ The colours used on the six commander models. A unit leads with its faction colo
 | Undead | Teal-green `#2e7a63`, bone `#efe4c8` | Purple `#7a4fd0`, grave glow `#9dff7a` | Morrow |
 | Sylvan | Leaf green `#2f9e57`, lime `#9be35a` | Purple `#b34fd8`, silver `#eef2e6` | Kaela |
 
-Shared colours: gold `#f0b83c`, coin gold `#ffd25e`, ink outline `#1c0f14`, ally base rim `#59c46a`.
+Shared colours: gold `#f0b83c`, coin gold `#ffd25e`, ink outline `#1c0f14`, ally team colour `#59c46a`, enemy team colour `#d8453a`.
 
 ### Traits
 
@@ -99,7 +99,7 @@ Trait colours appear on synergy badges, chips and trait icons. Keep them saturat
 
 ## Characters — bright, cartoon-style 3D fantasy miniatures
 
-Units are chunky cartoon miniatures brought to life: simple bold shapes, saturated colour, dark ink outlines and a visible base.
+Units are chunky cartoon miniatures brought to life: simple bold shapes, saturated colour and dark ink outlines.
 
 **Proportions and shape**
 - Cartoon scale: about 3.5 to 4 heads tall, with big heads, hands, feet and weapons so they read from above. The head is scaled up about 15% and tilted up and toward the board camera so the face always shows.
@@ -118,11 +118,9 @@ Units are chunky cartoon miniatures brought to life: simple bold shapes, saturat
 
 - Species adds the final read: wolf ears and snout, antlers and branches, horns, wings, beak masks, skulls, ghost tails. Two units that share a class and faction must differ in species, weapon or colour.
 
-**Base**
-- Every unit stands on a round, bevelled miniature base about 85% of a tile wide.
-- The base rim shows team colour (ally `#59c46a`, enemy `#d8453a`). The base top is stone, earth or moss that matches the unit, with two to five small props that say where it comes from.
-- Bosses use a larger base (1.3×) with a gold rim and a faint red underglow.
-- Summons use a cracked or translucent base so players can tell them apart from purchased units.
+**No base**
+- Models have no base, plinth or ground disc: the figure stands on nothing in Blender, and on the board's own tiles in the game. Story props belong on the figure (held, worn or hanging from it), not on the ground around it.
+- Team is shown by the game, not the model: health bars and the side of the board.
 
 **Star levels**
 - 1★: base model.
@@ -170,7 +168,7 @@ The battle takes place on a war table seen from a fixed isometric camera.
 
 **Key light**
 - One warm directional light from the upper left (about 10 o'clock), at roughly 3200 K, colour `#ffd9a0`.
-- It casts soft, short shadows down and to the right, which anchor units to their bases.
+- It casts soft, short shadows down and to the right, which anchor units to the tiles.
 
 **Fill and rim**
 - Cool, dim fill from the opposite side (`#3a4a6a`, about 20% strength) keeps shadows from going black.
@@ -197,7 +195,7 @@ Every surface is one flat colour shaded in the three toon bands, with a dark ink
 | Leather | Warm brown `#7a4a2a` to `#8a4f2a`, a faint highlight. |
 | Cloth | Saturated flat colour with a contrasting trim ring or hem in gold or the faction accent. |
 | Fur and hair | Flat colour with a few darker stripes or tufts; cream on the muzzle, chest and tail tip. |
-| Stone | Grey with a faction tint; flagstones on Celestial bases, basalt with lava seams on Infernal ones. |
+| Stone | Grey with a faction tint; white stone on Celestial gear, basalt with lava seams on Infernal gear. |
 | Wood | Warm brown, smooth, gold fittings at the ends. |
 | Bone | Off-white `#efe4c8`. |
 | Glow | Emissive in the faction glow colour: eyes, flames, lanterns, coins, gems. |
@@ -321,7 +319,7 @@ The root bone stays in place in every clip; the game moves the unit between tile
 | Effects | Sprite sheets or SVG/CSS | Additive blending, transparent background |
 | UI frames | 9-slice PNG or SVG | Gold hairline at 1 px, scales cleanly |
 
-**Scale and orientation:** 1 Blender unit = 1 board tile. The base is 0.85 wide with its top at 0.062; the figure is about 1.0 to 1.05 tall and faces −Y in Blender.
+**Scale and orientation:** 1 Blender unit = 1 board tile. There is no base. The feet rest at z = 0.062 (the game lowers models by that much so they stand on its tiles); the figure is about 1.0 to 1.05 tall and faces −Y in Blender.
 
 **Naming:** `category_name_variant.ext`, in lowercase with underscores, using the game's unit id. Examples: `unit_paladin.glb`, `unit_grimble_portrait.webp`, `icon_trait_guardian.svg`, `fx_fireball_impact.webp`, `env_act1_tiles.glb`.
 
@@ -341,6 +339,7 @@ The root bone stays in place in every clip; the game moves the unit between tile
 **Don't**
 - Use realistic proportions, photographic textures or grime that muddies colour.
 - Put halos or floating rings on characters.
+- Put a base, plinth or ground disc under a model.
 - Build characters from plain blocks or plain spheres.
 - Let effects cover health bars or hide which tiles are hit.
 - Put bright or busy detail on the board tiles.
@@ -359,4 +358,5 @@ Before an asset is accepted:
 - [ ] Face readable from the board camera, with the intended mood
 - [ ] Effects use the correct element colour and shape language
 - [ ] Animation timing matches the simulation table above, and all seven clips are present and named correctly
+- [ ] No base, halo or floating ring
 - [ ] Follows the size, format and naming rules

@@ -5,8 +5,9 @@
 #   ... build parts with sphere/cyl/cone/taper/torus/curve/box/coin/sun_emblem ...
 #   head_rig(('Head', 'Eye_', ...))  -> bigger head, tilted up and turned toward the board camera
 #   finish('ALD', skip=(...))        -> ink outlines, lights, world, camera, render + viewport settings
-# Conventions: 1 unit = 1 board tile, base 0.85 wide with its top at z=0.062, figure faces -Y,
-# board camera looks from (+x, -y, up), so the viewer's left is -x.
+# Conventions: 1 unit = 1 board tile, figure faces -Y, feet rest at z=0.062 (the game lowers models by
+# that much so they stand on its tiles). No base, no halos or rings: the figure stands on nothing.
+# The board camera looks from (+x, -y, up), so the viewer's left is -x.
 import bpy, math
 from mathutils import Vector
 
@@ -197,16 +198,6 @@ def sun_emblem(prefix, center, r, ray_len, mat='gold'):
     return parts
 
 
-def ally_base(top_key, rim_key='rim'):
-    """The standard round base: bevelled ally-green rim + a top disc in the unit's ground material."""
-    cyl('Base_rim', rim_key, (0, 0, 0.03), 0.425, 0.06, verts=96)
-    bpy.context.active_object.modifiers.new('Bevel', 'BEVEL').width = 0.012
-    cyl('Base_top', top_key, (0, 0, 0.061), 0.405, 0.004, verts=96)
-
-def grass_tufts(spots, mat='grass'):
-    for i, (x, y, rz) in enumerate(spots):
-        for k, (dx, dy, tilt) in enumerate([(0, 0, 0), (0.015, 0.01, 18), (-0.014, 0.008, -18)]):
-            cone(f'Base_grass_{i}_{k}', mat, (x + dx, y + dy, 0.09), 0.012, 0.0, 0.06, (R(tilt), R(tilt * 0.6), rz))
 
 def head_rig(head_parts, pivot=(0, -0.01, 0.64), scale=1.15, rot=(-12, 0, 20)):
     """Parent every object whose name starts with one of `head_parts` to a neck pivot, then enlarge the head
@@ -224,7 +215,7 @@ def head_rig(head_parts, pivot=(0, -0.01, 0.64), scale=1.15, rot=(-12, 0, 20)):
 
 def finish(prefix, skip=()):
     """Ink outlines on every part not in `skip` (name prefixes), then lights, world, camera and render settings."""
-    SKIP = ('Eye_', 'Base_grass', 'Base_top') + tuple(skip)
+    SKIP = ('Eye_',) + tuple(skip)
     sc = scn
     for o in list(col.objects):
         if o.name.startswith(SKIP) or o.name.endswith(('_capA', '_capB')) or o.type not in ('MESH', 'CURVE'):

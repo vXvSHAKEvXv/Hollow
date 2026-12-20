@@ -79,7 +79,7 @@ const key = new T.DirectionalLight('#ffd9a0', 3.0); key.position.set(-2.5, 4, 2.
 key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12 }); key.shadow.bias = -0.002;
 scene.add(key);
 const fill = new T.DirectionalLight('#3a4a6a', 0.9); fill.position.set(3, 2, -2); scene.add(fill);
-// three tiles to walk across, plus a team-coloured base under the unit
+// three tiles to walk across; models have no base and stand straight on them
 const tileGeo = new T.BoxGeometry(0.98, 0.06, 0.98);
 const tiles = [-1, 0, 1].map((x, i) => { const t = new T.Mesh(tileGeo, new T.MeshToonMaterial({ color: i % 2 ? '#30271c' : '#2a2219' })); t.position.set(x, -0.03, 0); t.receiveShadow = true; scene.add(t); return t; });
 const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
@@ -93,10 +93,6 @@ try {
   const t0 = performance.now();
   const inst = await loader.createInstance(MODEL);
   let tris = 0; inst.root.traverse((o) => { if (o.isMesh && !o.userData.isInk) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-  const base = new T.Group();
-  const rim = new T.Mesh(new T.CylinderGeometry(0.425, 0.425, 0.06, 64), new T.MeshToonMaterial({ color: '#59c46a' })); rim.position.y = 0.03;
-  const top = new T.Mesh(new T.CylinderGeometry(0.405, 0.405, 0.004, 64), new T.MeshToonMaterial({ color: '#6f6a80' })); top.position.y = 0.061;
-  rim.receiveShadow = top.receiveShadow = true; base.add(rim, top); inst.root.add(base);
   scene.add(inst.root);
   actor = new A.UnitActor(inst);
   mark('glb', true, `${MODEL}, ${Math.round(performance.now() - t0)} ms`);

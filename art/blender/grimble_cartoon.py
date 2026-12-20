@@ -1,10 +1,25 @@
 # Hollow Crown - Grimble, Coin-Counter of the Crossroads: cartoon pass.
 # Toon (cel) shading, ink outlines (inverted hull), tapered shapes, brighter palette.
-# Builds into collection "Grimble_Cartoon" and hides "Grimble_Blockout". Figure faces -Y.
+# Builds into collection "Grimble_Cartoon" in a fresh scene. Figure faces -Y.
 import bpy, math
 from mathutils import Vector
 
 R = math.radians
+
+# ---- own scene: Grimble is built in a fresh scene; other scenes are dropped from this session (their .blend files on disk are untouched)
+old_scenes = list(bpy.data.scenes)
+scn = bpy.data.scenes.get('Grimble') or bpy.data.scenes.new('Grimble')
+bpy.context.window.scene = scn
+for s in old_scenes:
+    if s is not scn: bpy.data.scenes.remove(s, do_unlink=True)
+try: bpy.data.orphans_purge(do_recursive=True)
+except Exception: pass
+old = bpy.data.collections.get('Grimble_Cartoon')
+if old:
+    for o in list(old.all_objects): bpy.data.objects.remove(o, do_unlink=True)
+    bpy.data.collections.remove(old)
+col = bpy.data.collections.new('Grimble_Cartoon')
+scn.collection.children.link(col)
 
 def srgb(h):
     h = h.lstrip('#'); return [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
@@ -93,22 +108,9 @@ M = {
     'eye':    toon('GRC_eye_amber', '#ffb933', 0.8, '#ffb35c', 1.2),
     'pupil':  toon('GRC_pupil', '#1c0f14'),
     'string': toon('GRC_string', '#f4ead2'),
-    'grass':  toon('GRC_grass', '#6ccf4b'),
-    'earth':  toon('GRC_base_earth', '#7a5232'),
-    'stone':  toon('GRC_base_stone', '#8d8478'),
-    'rim':    toon('GRC_base_rim_ally', '#59c46a', 0.3),
 }
 INK = ink()
 
-# ---- collections: hide the blockout, rebuild the cartoon one
-blk = bpy.data.collections.get('Grimble_Blockout')
-if blk: blk.hide_viewport = True; blk.hide_render = True
-old = bpy.data.collections.get('Grimble_Cartoon')
-if old:
-    for o in list(old.all_objects): bpy.data.objects.remove(o, do_unlink=True)
-    bpy.data.collections.remove(old)
-col = bpy.data.collections.new('Grimble_Cartoon')
-bpy.context.scene.collection.children.link(col)
 
 def put(o, m, name):
     o.name = name
@@ -161,20 +163,6 @@ def curve(name, m, pts, bevel, radii=None, kind='NURBS'):
 
 def coin(name, loc, rot=(0, 0, 0), r=0.035):
     return cyl(name, 'coin', loc, r, r * 0.28, rot, 28)
-
-# ================= BASE =================
-cyl('Base_rim', 'rim', (0, 0, 0.03), 0.425, 0.06, verts=96)
-bpy.context.active_object.modifiers.new('Bevel', 'BEVEL').width = 0.012
-cyl('Base_top', 'earth', (0, 0, 0.061), 0.405, 0.004, verts=96)
-sphere('Base_rock', 'stone', (-0.25, 0.15, 0.08), (0.075, 0.06, 0.045), seg=16)
-for i, (x, y, h, rz) in enumerate([(-0.3, -0.05, 0.07, 0), (-0.2, 0.28, 0.06, 0.5), (0.05, 0.33, 0.05, 1.0), (0.3, 0.12, 0.065, 2.0), (-0.12, -0.3, 0.05, 2.5)]):
-    for k, (dx, dy, tilt) in enumerate([(0, 0, 0), (0.015, 0.01, 18), (-0.014, 0.008, -18)]):
-        cone(f'Base_grass_{i}_{k}', 'grass', (x + dx, y + dy, 0.062 + h / 2), 0.012, 0.0, h, (R(tilt), R(tilt * 0.6), rz))
-for i in range(4):
-    coin(f'Base_stack_{i}', (0.23, -0.15, 0.068 + i * 0.011), (0, 0, i * 0.7), 0.04)
-for i, (x, y) in enumerate([(0.15, -0.27), (0.3, -0.05), (0.08, -0.33)]):
-    coin(f'Base_coin_{i}', (x, y, 0.068), (R(6), 0, i))
-coin('Base_coin_big', (0.31, -0.2, 0.115), (R(70), 0, R(-40)), 0.055)
 
 # ================= LEGS / BOOTS =================
 for s, sd in ((-1, 'L'), (1, 'R')):
@@ -294,7 +282,7 @@ neck.scale = (1.18, 1.18, 1.18)
 neck.rotation_euler = (R(-14), 0, R(22))
 
 # ================= INK OUTLINES (inverted hull) =================
-SKIP = ('Eye_', 'Whisker_', 'Bowstring', 'Mouth', 'Head_stripe', 'Tail_stripe', 'Base_grass', 'Button_', 'Base_top', 'Fang')
+SKIP = ('Eye_', 'Whisker_', 'Bowstring', 'Mouth', 'Head_stripe', 'Tail_stripe', 'Button_', 'Fang')
 for o in list(col.objects):
     if o.name.startswith(SKIP) or o.name.endswith(('_capA', '_capB')) or o.type not in ('MESH', 'CURVE'):
         continue

@@ -1,7 +1,7 @@
 # Hollow Crown unit model: Morrow, the Gravecaller (Undead / Mystic, skull).
 # Silhouette: hooded skeleton in a ragged teal robe, a crook with a hanging green lantern
 # (Gravecaller's Lantern), an open bony hand holding a soul-wisp, a floating spectral ring (Mystic cue),
-# and a toothy grin ("Speaks for the buried"). Base: graveyard dirt, tombstones, bones, mushrooms.
+# and a toothy grin ("Speaks for the buried").
 import bpy, math, os
 from mathutils import Vector
 
@@ -19,28 +19,7 @@ materials({
     'socket':  '#1c0f14',
     'iron':    ('#5d6670', 0.7),
     'wood':    '#6b4a30',
-    'dirt':    '#4a3d3a',
-    'stone':   '#8d8478',
-    'mush':    '#b34fd8',
-    'stem':    '#f4ead2',
-    'grass':   '#5f8f4e',
-    'rim':     ('#59c46a', 0.3),
 }, 'MOR')
-
-# ================= BASE: graveyard =================
-ally_base('dirt')
-for i, (x, y, rz, h) in enumerate([(-0.26, 0.16, 30, 0.16), (0.24, 0.22, -20, 0.13)]):
-    box(f'Tomb_{i}', 'stone', (x, y, 0.062 + h / 2), (0.1, 0.04, h), (R(-6), 0, R(rz)), 0.01)
-    cyl(f'Tomb_{i}_top', 'stone', (x, y, 0.062 + h), 0.05, 0.04, (R(90 - 6), 0, R(rz)), 32)
-for i, (a, b) in enumerate([((0.14, -0.28, 0.07), (0.25, -0.22, 0.07)), ((-0.3, -0.08, 0.07), (-0.22, -0.16, 0.07))]):
-    taper(f'Bone_{i}', 'bone', a, b, 0.009, 0.009, cap=False)
-    for k, p in enumerate((a, b)):
-        sphere(f'Bone_{i}_knob_{k}a', 'bone', (p[0], p[1] - 0.008, p[2]), (0.014, 0.014, 0.012), seg=10)
-        sphere(f'Bone_{i}_knob_{k}b', 'bone', (p[0], p[1] + 0.008, p[2]), (0.014, 0.014, 0.012), seg=10)
-for i, (x, y, h, r) in enumerate([(0.31, -0.02, 0.05, 0.035), (0.33, 0.06, 0.035, 0.025), (-0.08, -0.33, 0.04, 0.03)]):
-    cyl(f'Mush_{i}_stem', 'stem', (x, y, 0.062 + h / 2), r * 0.35, h, verts=16)
-    sphere(f'Mush_{i}_cap', 'mush', (x, y, 0.062 + h), (r, r, r * 0.6), seg=20)
-grass_tufts([(-0.33, 0.05, 0.5), (0.05, 0.33, 1.2)])
 
 # ================= ROBE AND BODY =================
 for s, sd in ((-1, 'L'), (1, 'R')):

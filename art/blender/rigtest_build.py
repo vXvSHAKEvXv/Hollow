@@ -24,12 +24,8 @@ materials({
     'iris':   ('#3f8fff', 0.8, '#9fd0ff', 0.6),
     'pupil':  '#1c0f14',
     'blade':  ('#d6deee', 1.0),
-    'stone':  '#6f6a80',
-    'grass':  '#6ccf4b',
-    'rim':    ('#59c46a', 0.3),
 }, 'RIG')
 
-ally_base('stone')
 arm = build_rig()
 B = BONE_AT
 

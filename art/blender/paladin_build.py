@@ -26,19 +26,7 @@ materials({
     'oath':     ('#fff4c2', 0.0, '#ffe08a', 2.5),
     'leather':  ('#7a4a2a', 0.3),
     'blade':    ('#d6deee', 1.0),
-    'stone':    '#6f6a80',
-    'brick':    '#b8ab98',
-    'grass':    '#6ccf4b',
-    'rim':      ('#59c46a', 0.3),
 }, 'PAL')
-
-# ---- base (render only: the game draws its own team base)
-DETAIL, _keep = 1.0, DETAIL
-ally_base('stone')
-for i, (x, y, z, sx, sy, sz, rz) in enumerate([(-0.27, 0.17, 0.09, 0.13, 0.07, 0.055, 25), (0.25, 0.22, 0.085, 0.11, 0.065, 0.05, -30)]):
-    box(f'Base_stone_{i}', 'brick', (x, y, z), (sx, sy, sz), (0, 0, R(rz)), 0.012)
-grass_tufts([(0.32, -0.1, 0.4), (-0.3, -0.12, 1.4)])
-DETAIL = _keep
 
 arm = build_rig()
 B = BONE_AT

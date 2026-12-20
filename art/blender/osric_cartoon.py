@@ -1,7 +1,7 @@
 # Hollow Crown unit model: Brother Osric, Pilgrim of the Dawn Road (Celestial / Mystic, human).
 # Silhouette: a round, kindly monk in a cream robe and lavender tabard and an
 # open hand of healing light (Mystic cue, Sanctuary), big Prayer Beads (his relic), a pilgrim's staff
-# with a dawn-sun top and a water gourd, a travel satchel. Base: a dirt road, a milestone, flowers.
+# with a dawn-sun top and a water gourd, a travel satchel.
 import bpy, math, os
 from mathutils import Vector
 
@@ -22,28 +22,11 @@ materials({
     'bead':    ('#8a4a2a', 0.5),
     'wood':    '#9a6a3e',
     'leather': ('#7a4a2a', 0.3),
-    'halo':    ('#fff4c2', 0.0, '#fff4c2', 3.0),
     'heal':    ('#fff4c2', 0.0, '#ffe08a', 2.5),
     'white':   ('#fffaf0', 0.6),
     'iris':    ('#5a8fd8', 0.6),
     'pupil':   '#1c0f14',
-    'road':    '#b89a72',
-    'stone':   '#8d8478',
-    'pink':    '#f2899e',
-    'yellow':  '#f6c445',
-    'grass':   '#6ccf4b',
-    'rim':     ('#59c46a', 0.3),
 }, 'OSR')
-
-# ================= BASE: the Dawn Road =================
-ally_base('road')
-box('Milestone', 'stone', (-0.27, 0.17, 0.12), (0.08, 0.06, 0.12), (0, 0, R(25)), 0.012)
-cyl('Milestone_top', 'stone', (-0.27, 0.17, 0.18), 0.04, 0.06, (R(90), 0, R(25)), 32)
-for i, (x, y, m) in enumerate([(0.3, -0.08, 'pink'), (0.26, 0.12, 'yellow'), (-0.12, -0.32, 'yellow'), (0.08, -0.33, 'pink')]):
-    taper(f'Flower_{i}_stem', 'grass', (x, y, 0.062), (x, y, 0.12), 0.005, 0.005, cap=False)
-    sphere(f'Flower_{i}_bloom', m, (x, y, 0.125), (0.022, 0.022, 0.014), seg=14)
-    sphere(f'Flower_{i}_heart', 'yellow' if m == 'pink' else 'dawn', (x, y - 0.012, 0.128), (0.008, 0.005, 0.008), seg=10)
-grass_tufts([(0.33, 0.02, 0.5), (-0.33, -0.08, 1.6), (0.1, 0.3, 2.4)])
 
 # ================= ROBE AND BODY =================
 for s, sd in ((-1, 'L'), (1, 'R')):

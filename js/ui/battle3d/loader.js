@@ -1,7 +1,7 @@
 // Loads unit models once, gives them the toon look, and hands out independent copies.
 // Pure view code: it reads models.js and never touches game state.
 import * as THREE from '../../../vendor/three-r187.js';
-import { MODELS } from '../../data/models.js';
+import { MODELS, FOOT_HEIGHT } from '../../data/models.js';
 import { MODEL_ASSETS } from '../../data/model_assets.js';
 
 const templates = new Map();   // model key -> Promise<{ scene, clips }>
@@ -72,6 +72,7 @@ export function loadTemplate(key) {
       for (const url of urls) {
         try {
           const gltf = await loadGlb(url);
+          for (const c of gltf.scene.children) c.position.y -= m.footHeight ?? FOOT_HEIGHT;   // feet to y = 0
           gltf.scene.scale.setScalar(m.scale || 1);
           applyToonLook(gltf.scene);
           return { scene: gltf.scene, clips: gltf.animations, url };
