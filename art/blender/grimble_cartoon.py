@@ -257,7 +257,7 @@ for s, sd in ((-1, 'L'), (1, 'R')):
     sphere(f'Eye_{sd}_iris', 'eye', (0.057 * s, -0.135, 0.803), (0.027, 0.01, 0.033))
     sphere(f'Eye_{sd}_pupil', 'pupil', (0.056 * s, -0.142, 0.803), (0.008, 0.005, 0.025), seg=12)
     sphere(f'Eye_{sd}_shine', 'white', (0.048 * s, -0.146, 0.82), (0.008, 0.004, 0.008), seg=12)
-    sphere(f'Eye_{sd}_lid', 'fur', (0.06 * s, -0.122, 0.843), (0.05, 0.03, 0.022), (R(-14), 0, R(-12 * s)))
+    sphere(f'Eye_{sd}_lid', 'fur', (0.06 * s, -0.122, 0.853), (0.05, 0.03, 0.02), (R(-14), R(-10 * s), 0))
     cone(f'Brow_{sd}', 'fur_dk', (0.064 * s, -0.127, 0.866), 0.015, 0.004, 0.064, (0, R(42 if s > 0 else -76), 0))  # angled to read smug from the board camera
     # ears: big, pink inside, cream tufts
     cone(f'Ear_{sd}', 'fur', (0.112 * s, 0.0, 0.925), 0.068, 0.005, 0.17, (R(-6), R(24 * s), 0))
@@ -265,8 +265,9 @@ for s, sd in ((-1, 'L'), (1, 'R')):
     cone(f'Ear_{sd}_tuft', 'cream', (0.142 * s, -0.01, 0.99), 0.012, 0.0, 0.05, (R(-6), R(30 * s), 0))
 sphere('Chin', 'cream', (0, -0.11, 0.708), (0.04, 0.03, 0.025))
 sphere('Nose', 'pink', (0, -0.158, 0.772), (0.024, 0.016, 0.015))
-curve('Mouth', 'pupil', [(-0.045, -0.155, 0.735), (0.0, -0.168, 0.724), (0.035, -0.163, 0.729), (0.062, -0.148, 0.745)], 0.005, [0.6, 1.0, 1.0, 0.5])
-cone('Fang', 'white', (0.028, -0.163, 0.718), 0.008, 0.0, 0.02, (R(180), 0, 0))
+curve('Mouth', 'pupil', [(-0.035, -0.166, 0.738), (0.0, -0.176, 0.733), (0.04, -0.172, 0.742), (0.07, -0.156, 0.768), (0.078, -0.148, 0.782)], 0.0065, [0.5, 1.0, 1.0, 0.85, 0.4])
+sphere('Smirk_cheek', 'cream', (0.06, -0.133, 0.758), (0.03, 0.022, 0.022), seg=16)
+cone('Fang', 'white', (0.03, -0.176, 0.73), 0.008, 0.0, 0.02, (R(180), 0, 0))
 for k, x in enumerate((-0.035, 0.0, 0.035)):
     sphere(f'Head_stripe_{k}', 'fur_dk', (x, -0.105, 0.885 - abs(x) * 0.4), (0.011, 0.02, 0.032), (R(-40), 0, R(x * 300)), seg=16)
 for s, sd in ((-1, 'L'), (1, 'R')):
@@ -285,7 +286,7 @@ curve('Hat_feather', 'red', [(0.07, 0.05, 0.955), (0.11, 0.09, 1.0), (0.13, 0.14
 neck = bpy.data.objects.new('Head_pivot', None); col.objects.link(neck)
 neck.location = (0, -0.01, 0.64); neck.empty_display_size = 0.05
 bpy.context.view_layer.update()
-HEAD_PARTS = ('Head', 'Cheek_', 'Muzzle_', 'Eye_', 'Brow_', 'Ear_', 'Chin', 'Nose', 'Mouth', 'Fang', 'Whisker_', 'Hat_')
+HEAD_PARTS = ('Head', 'Cheek_', 'Muzzle_', 'Eye_', 'Brow_', 'Ear_', 'Chin', 'Nose', 'Mouth', 'Fang', 'Whisker_', 'Hat_', 'Smirk_')
 for o in list(col.objects):
     if o is not neck and o.name.startswith(HEAD_PARTS) and o.name != 'Head_pivot':
         o.parent = neck; o.matrix_parent_inverse = neck.matrix_world.inverted()
