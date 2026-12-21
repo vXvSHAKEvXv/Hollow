@@ -56,15 +56,16 @@ export function ShopCard({ defId, slot, gold, ui, dispatch, owned, disabled, pri
     ...hoverProps(ui, { defId, star: 1 }),
   },
     h('div', { className: 'card-art' },
-      h(Portrait, { defId, size: 120 }),
-      owned ? h('span', { className: 'owned-tag' }, `Owned ×${owned}`) : null),
-    h('div', { className: 'card-body' },
-      h('div', { className: 'card-name' }, def.name),
-      h('div', { className: 'card-job' }, def.job),
+      h(Portrait, { defId, size: 160 }),
+      owned ? h('span', { className: 'owned-tag' }, `Owned ×${owned}`) : null,
+      // name and role sit over the bottom third of the portrait only
+      h('div', { className: 'card-body' },
+        h('div', { className: 'card-name' }, def.name),
+        h('div', { className: 'card-job' }, def.job))),
+    h('div', { className: 'card-foot' },
       h('div', { className: 'card-traits' }, def.traits.map((t) =>
-        h('span', { key: t, className: 'chip', style: { '--tc': TRAITS[t].color } }, h(TraitIcon, { name: t, color: TRAITS[t].color, size: 13 }), t))),
-    ),
-    h('div', { className: cx('card-cost', price < def.cost && 'discount') }, h(GoldIcon, { size: 14 }), price),
+        h('span', { key: t, className: 'chip', style: { '--tc': TRAITS[t].color } }, h(TraitIcon, { name: t, color: TRAITS[t].color, size: 12 }), t))),
+      h('div', { className: cx('card-cost', price < def.cost && 'discount') }, h(GoldIcon, { size: 14 }), price)),
   );
 }
 
