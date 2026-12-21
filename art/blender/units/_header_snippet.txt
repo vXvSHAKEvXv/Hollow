@@ -1,0 +1,6 @@
+import bpy, math, os
+from mathutils import Vector
+
+T = os.path.join(os.path.expanduser('~'), 'Documents', 'Hollow Assets', 'tools')
+for _f in ('hollow_toon_kit.py', 'hollow_unit_parts.py'):
+    exec(compile(open(os.path.join(T, _f), encoding='utf-8').read(), _f, 'exec'))
