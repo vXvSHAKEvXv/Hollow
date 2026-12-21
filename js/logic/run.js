@@ -5,7 +5,7 @@
 //         boss victory → actReward → next act's map … act 3 boss → victory
 import { newSeed, makeRng, hashSeed } from '../core/rng.js';
 import { START_GOLD, START_LEVEL, XP_PER_ROUND, addXp, battleIncome, interest } from './economy.js';
-import { rollShop, buy, sell, reroll, toggleLock, buyXp } from './shop.js';
+import { rollShop, buy, sell, reroll, toggleLock, buyXp, pruneShop } from './shop.js';
 import { BENCH_SIZE, moveUnit, boardUnits, boardCount, boardCap, autoPlace } from './team.js';
 import { relicFx, rollRelicChoices, rollBossRelics } from './relics.js';
 import { generateEncounter, generateBoss, bossForAct } from './encounters.js';
@@ -150,7 +150,12 @@ function startAct(state, act) {
   return { ...state, act, map: generateMap(state.seed, act), position: null, node: null, phase: 'map', encounter: null, lastResult: null };
 }
 
+// Every action ends by clearing shop offers for units the player already has at 3★.
 export function reducer(state, action) {
+  return pruneShop(runReducer(state, action));
+}
+
+function runReducer(state, action) {
   const planning = state.phase === 'planning' && !state.relicChoices;
   switch (action.type) {
     case 'NEW_RUN':

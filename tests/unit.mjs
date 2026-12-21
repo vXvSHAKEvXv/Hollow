@@ -1,6 +1,7 @@
 import { generateMap, availableNodes as avail, FLOORS as FL } from '../js/logic/map.js';
 import { newRun, reducer, makeBattle } from '../js/logic/run.js';
 import { addUnit, moveUnit, boardCap } from '../js/logic/team.js';
+import { rollShop } from '../js/logic/shop.js';
 import { createBattle, runToEnd, step } from '../js/logic/combat.js';
 let ok=0, fail=0; const t=(name,c)=>{ if(c) ok++; else { fail++; console.log('FAIL',name);} };
 let s=newRun(7); s=s.relicChoices?reducer(s,{type:'PICK_RELIC',id:s.relicChoices[0]}):s;
@@ -77,4 +78,14 @@ let leaps=0; for (const e of step(B)) if(e.type==='move'&&e.kind==='leap') leaps
 let S=newRun(15); S={...S,relicChoices:null,gold:50,phase:'planning'}; for(let i=0;i<3;i++) S=addUnit(S,'boar').state; const uid=Object.keys(S.units).find(k=>S.units[k].defId==='boar'); const g=S.gold; S=reducer(S,{type:'SELL',uid}); t('sell 2* 2-cost =5', S.gold===g+5);
 // determinism across many seeds
 let det=true; for (let i=0;i<20;i++){ const mk=()=>createBattle({player:[f('imp',3,1),f('boar',0,3),f('shade',0,2),f('grovestalker',3,5)], enemy:[f('reaver',0,2),f('oracle',3,3),f('plague',2,4)], seed:i*77}); if(JSON.stringify(runToEnd(mk()))!==JSON.stringify(runToEnd(mk()))) det=false; } t('deterministic', det);
+// a 3-star unit stops appearing in the shop until it is gone
+{ let M=newRun(21); M={...M,relicChoices:null,gold:200,phase:'planning',level:1};
+  for(let i=0;i<9;i++) M=addUnit(M,'imp').state;
+  const star3=Object.values(M.units).some(u=>u.defId==='imp'&&u.star===3);
+  let seen=0; for(let i=0;i<300;i++){ M=rollShop(M); seen+=M.shop.filter(x=>x==='imp').length; }
+  t('3* unit leaves the shop', star3 && seen===0);
+  M={...M, shop:['imp','imp','boar',null,'imp']}; M=reducer(M,{type:'DISMISS_MESSAGE'}); t('3* offers cleared from a kept shop', !M.shop.includes('imp'));
+  const uid=Object.keys(M.units).find(k=>M.units[k].defId==='imp'); M=reducer(M,{type:'SELL',uid});
+  let back=0; for(let i=0;i<300;i++){ M=rollShop(M); back+=M.shop.filter(x=>x==='imp').length; }
+  t('returns after the 3* is sold', back>0); }
 console.log('passed',ok,'failed',fail);
