@@ -10,6 +10,7 @@ import { BOARD_ROWS, BOARD_COLS, BENCH_SIZE, cellKey, boardCount, boardCap, owne
 import { sellValue, SHOP_ODDS, unitPrice } from '../logic/shop.js';
 import { rerollCost, XP_COST, MAX_LEVEL } from '../logic/economy.js';
 import { computeTraits } from '../logic/synergy.js';
+import { victoryMod } from '../logic/run.js';
 
 function dropHandlers(ui, dest) {
   return {
@@ -116,6 +117,7 @@ export function EncounterPanel({ state, dispatch, ui }) {
     h('p', { className: 'muted' }, enc.subtitle),
     enc.intro ? h('p', { className: 'small boss-intro' }, enc.intro) : null,
     enc.affix ? h('div', { className: 'affix' }, h('b', null, RELIC_BY_ID[enc.affix].name), ' — ', RELIC_BY_ID[enc.affix].text) : null,
+    victoryMod(state) > 0 ? h('div', { className: 'affix renown' }, h('b', null, 'Renown'), ` — your ${state.stats.wins} ${state.stats.wins === 1 ? 'victory has' : 'victories have'} made enemies ${Math.round(victoryMod(state) * 100)}% stronger in all stats.`) : null,
     state.mods?.some((m) => m.side === 'enemy') ? h('div', { className: 'affix curse' }, `Cursed: enemies are ${Math.round(state.mods.filter((m) => m.side === 'enemy').reduce((a, m) => a + m.value, 0) * 100)}% stronger`) : null,
     h('div', { className: 'enc-units' }, enc.units.map((u, i) =>
       h('div', { key: i, className: 'mini', style: { '--rar': RARITY[UNIT_BY_ID[u.defId].cost].color }, ...hoverProps(ui, { defId: u.defId, star: u.star }) },

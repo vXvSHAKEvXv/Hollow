@@ -22,6 +22,10 @@ export const START_HP = 100;
 export const SAVE_VERSION = 2;
 
 // Difficulty on the old 1..15 scale from overall map depth (1..27).
+// Each battle won makes every later enemy 2% stronger in all stats (2% after the first win, 4% after the second, ...).
+export const VICTORY_MOD = 0.02;
+export const victoryMod = (state) => VICTORY_MOD * (state.stats?.wins || 0);
+
 export const difficultyOf = (node) => 1 + ((depthOf(node) - 1) * 14) / 26;
 
 // Before a run starts, the player picks a character.
@@ -80,7 +84,8 @@ function modTotals(state) {
 export function battleSetup(state) {
   const { enemy: eMod, player: pMod } = modTotals(state);
   const player = boardUnits(state).map((u) => ({ defId: u.defId, star: u.star, r: u.r, c: u.c }));
-  const enemy = state.encounter.units.map((u) => ({ ...u, statMult: (u.statMult || 1) * (1 + eMod) }));
+  const vMod = victoryMod(state);
+  const enemy = state.encounter.units.map((u) => ({ ...u, statMult: (u.statMult || 1) * (1 + eMod), allMult: 1 + vMod }));
   return {
     player, enemy,
     playerRelics: state.relics,
