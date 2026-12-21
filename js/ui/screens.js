@@ -88,7 +88,7 @@ export function MenuModal({ state, dispatch, onClose }) {
         h('ul', null,
           h('li', null, 'Buy units from the shop. Three copies of a unit merge into a 2★; three 2★ merge into a 3★.'),
           h('li', null, 'Drag units from the bench onto your half of the battlefield, or click a unit and then a tile. Your level sets how many you can field.'),
-          h('li', null, 'Units sharing a trait unlock synergies — see the panel on the left. Each different unit counts once: extra copies of the same unit add no synergy.),
+          h('li', null, 'Units sharing a trait unlock synergies — see the panel on the left. Each different unit counts once: extra copies of the same unit add no synergy.'),
           h('li', null, 'Each act is a branching map. Pick your path: battles, elites (relics), events (choices with costs), merchants, rest sites and treasure. Each act ends with a boss; losing to a boss ends the run.'),
           h('li', null, 'Battles play out on their own. Win to earn gold; lose and your warband takes damage.'),
           h('li', null, 'Every 10 gold you bank at the end of a battle earns 1 interest, up to 5.'),
