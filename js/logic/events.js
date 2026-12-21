@@ -65,13 +65,13 @@ export const EVENTS = {
     choices: (s, c) => [
       { id: 'blood', label: 'Offer blood', desc: `Lose 12 health. Gain a rare relic${c.rare ? `: ${RELIC_BY_ID[c.rare].name}` : ''}.`, why: s.hp <= 12 ? 'Not enough health.' : null },
       { id: 'gold', label: 'Offer 25 gold', desc: `Gain a common relic${c.common ? `: ${RELIC_BY_ID[c.common].name}` : ''}.`, why: s.gold < 25 ? 'Not enough gold.' : null },
-      { id: 'loot', label: 'Desecrate it', desc: 'Gain 45 gold. Enemies are 15% stronger for the next 3 battles.' },
+      { id: 'loot', label: 'Desecrate it', desc: 'Gain 20 gold. Enemies are 15% stronger for the next 3 battles.' },
       leave,
     ],
     resolve(s, c, id) {
       if (id === 'blood') { const r = giveRelic(hurt(s, 12), c.rare); return { state: r.state, text: `The mouth drinks. ${r.text}` }; }
       if (id === 'gold') { const r = giveRelic({ ...s, gold: s.gold - 25 }, c.common); return { state: r.state, text: `The coins vanish with a sigh. ${r.text}` }; }
-      if (id === 'loot') return { state: addMod({ ...s, gold: s.gold + 45 }, { id: 'desecrated', label: 'Desecrated', side: 'enemy', value: 0.15, battles: 3 }), text: 'You pry 45 gold from its teeth. Something below begins to stir.' };
+      if (id === 'loot') return { state: addMod({ ...s, gold: s.gold + 20 }, { id: 'desecrated', label: 'Desecrated', side: 'enemy', value: 0.15, battles: 3 }), text: 'You pry 20 gold from its teeth. Something below begins to stir.' };
       return { state: s, text: 'You do not feed strange gods.' };
     },
   },
