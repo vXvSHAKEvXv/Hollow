@@ -64,6 +64,9 @@ export function makeUnit(id, side, f, sideInfo, enemyInfo, extra = {}) {
   const has = (t) => def.traits.includes(t) || def.traits.some((x) => aliases[x] === t);
 
   let maxHp = st.hp * mult, ad = st.ad * mult, as = st.as, armor = st.armor, mr = st.mr;
+  // Campaign victories: every enemy stat grows by the same factor.
+  const all = f.allMult || 1;
+  if (all !== 1) { maxHp *= all; ad *= all; as *= all; armor *= all; mr *= all; }
   let crit = BASE_CRIT, critMult = CRIT_MULT, dmgMul = 1, abilityMul = 1, lifesteal = 0, regen = 0, shieldPct = 0, leaper = false;
 
   if (tiers.Guardian) { armor += tiers.Guardian.armor; mr += tiers.Guardian.armor; }

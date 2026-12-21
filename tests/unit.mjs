@@ -1,5 +1,5 @@
 import { generateMap, availableNodes as avail, FLOORS as FL } from '../js/logic/map.js';
-import { newRun, reducer, makeBattle } from '../js/logic/run.js';
+import { newRun, reducer, makeBattle, battleSetup, victoryMod } from '../js/logic/run.js';
 import { addUnit, moveUnit, boardCap } from '../js/logic/team.js';
 import { rollShop } from '../js/logic/shop.js';
 import { createBattle, runToEnd, step } from '../js/logic/combat.js';
@@ -88,4 +88,15 @@ let det=true; for (let i=0;i<20;i++){ const mk=()=>createBattle({player:[f('imp'
   const uid=Object.keys(M.units).find(k=>M.units[k].defId==='imp'); M=reducer(M,{type:'SELL',uid});
   let back=0; for(let i=0;i<300;i++){ M=rollShop(M); back+=M.shop.filter(x=>x==='imp').length; }
   t('returns after the 3* is sold', back>0); }
+// Renown: +2% to every enemy stat per battle won, only after battles
+{ let R=newRun(31); R=R.relicChoices?reducer(R,{type:'PICK_RELIC',id:R.relicChoices[0]}):R; R=toBattle(R);
+  t('no renown before any win', victoryMod(R)===0 && battleSetup(R).enemy.every(u=>u.allMult===1));
+  const R1={...R, stats:{...R.stats, wins:1}}, R3={...R, stats:{...R.stats, wins:3}};
+  t('renown 2% after 1 win, 6% after 3', Math.abs(battleSetup(R1).enemy[0].allMult-1.02)<1e-9 && Math.abs(battleSetup(R3).enemy[0].allMult-1.06)<1e-9);
+  const u0=battleSetup(R).enemy[0], mk=(m)=>createBattle({player:[{defId:'imp',star:1,r:5,c:3}], enemy:[{...u0,allMult:m}], seed:1}).units.find(u=>u.side===1);
+  const a=mk(1), b=mk(1.1); const near=(x,y)=>Math.abs(x/y-1.1)<0.02;
+  t('renown scales hp, ad, as, armor, mr', near(b.maxHp,a.maxHp)&&near(b.ad,a.ad)&&near(b.baseAs,a.baseAs)&&(a.armor===0||near(b.armor,a.armor))&&(a.mr===0||near(b.mr,a.mr)));
+  const W=reducer(reducer(R,{type:'START_BATTLE'}),{type:'BATTLE_DONE',summary:{winner:'player',survivors:[],units:[]}});
+  const L=reducer(reducer(R,{type:'START_BATTLE'}),{type:'BATTLE_DONE',summary:{winner:'enemy',survivors:[],units:[]}});
+  t('a win raises renown, a loss does not', victoryMod(W)===0.02 && victoryMod(L)===0); }
 console.log('passed',ok,'failed',fail);
