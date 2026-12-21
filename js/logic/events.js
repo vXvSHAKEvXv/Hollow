@@ -49,12 +49,12 @@ export const EVENTS = {
     text: 'An Ironbound Paladin lies in the mud beside a dead horse, armor split. "Take my oath," he rasps, "or take my purse. I won\u2019t need either."',
     choices: (s) => [
       { id: 'tend', label: 'Tend his wounds', desc: 'Lose 8 health. He joins you: Ironbound Paladin (Rare, 3 gold).', why: s.hp <= 8 ? 'Not enough health.' : null },
-      { id: 'rob', label: 'Take his purse', desc: 'Gain 30 gold. His oath curses you: enemies are 12% stronger for the next 2 battles.' },
+      { id: 'rob', label: 'Take his purse', desc: 'Gain 20 gold. His oath curses you: enemies are 12% stronger for the next 2 battles.' },
       leave,
     ],
     resolve(s, ctx, id) {
       if (id === 'tend') { const r = giveUnit(hurt(s, 8), 'paladin'); return { state: r.state, text: `You bind his wounds and he rises. ${r.text}` }; }
-      if (id === 'rob') return { state: addMod({ ...s, gold: s.gold + 30 }, { id: 'oath', label: "Knight's Curse", side: 'enemy', value: 0.12, battles: 2 }), text: 'You take 30 gold. His last words follow you like a shadow.' };
+      if (id === 'rob') return { state: addMod({ ...s, gold: s.gold + 20 }, { id: 'oath', label: "Knight's Curse", side: 'enemy', value: 0.12, battles: 2 }), text: 'You take 20 gold. His last words follow you like a shadow.' };
       return { state: s, text: 'You leave him to the crows and the quiet.' };
     },
   },
@@ -165,12 +165,12 @@ export const EVENTS = {
     choices: (s, c) => [
       { id: 'share', label: 'Share your supplies (15 gold)', desc: 'Heal 20 health; their blessing grants +10% damage for the next 3 battles.', why: s.gold < 15 ? 'Not enough gold.' : null },
       { id: 'recruit', label: 'Recruit the able-bodied', desc: `Gain ${name(c.recruits[0])} and ${name(c.recruits[1])} (1★).` },
-      { id: 'rob', label: 'Take their valuables', desc: 'Gain 25 gold. Guilt weighs on you: your units deal 10% less damage for the next 3 battles.' },
+      { id: 'rob', label: 'Take their valuables', desc: 'Gain 20 gold. Guilt weighs on you: your units deal 10% less damage for the next 3 battles.' },
     ],
     resolve(s, c, id) {
       if (id === 'share') return { state: addMod(healHp({ ...s, gold: s.gold - 15 }, 20), { id: 'blessed', label: 'Refugees\u2019 Blessing', side: 'player', value: 0.1, battles: 3 }), text: 'They weep with thanks. You heal 20 health and fight with their blessing.' };
       if (id === 'recruit') { const a = giveUnit(s, c.recruits[0]); const b = giveUnit(a.state, c.recruits[1]); return { state: b.state, text: `${a.text} ${b.text}` }; }
-      return { state: addMod({ ...s, gold: s.gold + 25 }, { id: 'guilt', label: 'Guilt', side: 'player', value: -0.1, battles: 3 }), text: 'You take 25 gold. Nobody in your warband meets your eye.' };
+      return { state: addMod({ ...s, gold: s.gold + 20 }, { id: 'guilt', label: 'Guilt', side: 'player', value: -0.1, battles: 3 }), text: 'You take 20 gold. Nobody in your warband meets your eye.' };
     },
   },
   bonfire: {
@@ -236,12 +236,12 @@ export const EVENTS = {
     text: 'An old woman with bandaged eyes sits at a crossroads. "Everyone wants something. War or wealth?"',
     choices: (s) => [
       { id: 'war', label: 'Blessing of war (10 gold)', desc: 'Your units deal 15% more damage for the next 3 battles.', why: s.gold < 10 ? 'Not enough gold.' : null },
-      { id: 'wealth', label: 'Blessing of wealth', desc: 'Gain 30 gold. Lose 8 maximum health permanently.', why: s.maxHp <= 20 ? 'Too frail.' : null },
+      { id: 'wealth', label: 'Blessing of wealth', desc: 'Gain 20 gold. Lose 8 maximum health permanently.', why: s.maxHp <= 20 ? 'Too frail.' : null },
       leave,
     ],
     resolve(s, c, id) {
       if (id === 'war') return { state: addMod({ ...s, gold: s.gold - 10 }, { id: 'warblessing', label: 'Blessing of War', side: 'player', value: 0.15, battles: 3 }), text: 'She touches each blade in turn. They feel lighter.' };
-      if (id === 'wealth') return { state: { ...s, gold: s.gold + 30, maxHp: s.maxHp - 8, hp: Math.min(s.hp, s.maxHp - 8) }, text: 'Gold appears in your purse. You feel a little older.' };
+      if (id === 'wealth') return { state: { ...s, gold: s.gold + 20, maxHp: s.maxHp - 8, hp: Math.min(s.hp, s.maxHp - 8) }, text: 'Gold appears in your purse. You feel a little older.' };
       return { state: s, text: '"Wise, perhaps."' };
     },
   },
