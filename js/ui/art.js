@@ -152,6 +152,13 @@ export const UNIT_ART = {
   sig_morrow: 'assets/units/unit_morrow_portrait.webp',
   sig_kaela: 'assets/units/unit_kaela_portrait.webp',
   sig_osric: 'assets/units/unit_osric_portrait.webp',
+  // the six act bosses (Blender models in art/blender/bosses/)
+  thornmother: 'assets/units/unit_thornmother_portrait.webp',
+  grimmaw: 'assets/units/unit_grimmaw_portrait.webp',
+  azkar: 'assets/units/unit_azkar_portrait.webp',
+  matron: 'assets/units/unit_matron_portrait.webp',
+  hollowking: 'assets/units/unit_hollowking_portrait.webp',
+  seraphine: 'assets/units/unit_seraphine_portrait.webp',
   // the 40 shop units (Blender models in art/blender/units/)
   bramble: 'assets/units/unit_bramble_portrait.webp',
   golem: 'assets/units/unit_golem_portrait.webp',

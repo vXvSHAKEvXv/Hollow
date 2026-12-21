@@ -1,7 +1,7 @@
 # Builds unit models from Hollow Assets\units\<id>.py: render to units\<id>_render.png, save units\<id>.blend.
-# Set UNITS = ['ashwolf', ...] in the console before running. Appends results to units\build_log.txt.
+# Set UNITS = ['ashwolf', ...] (and optionally FOLDER = 'bosses') in the console before running. Appends results to units\build_log.txt.
 import bpy, os, traceback, time
-D = os.path.join(os.path.expanduser('~'), 'Documents', 'Hollow Assets', 'units')
+D = os.path.join(os.path.expanduser('~'), 'Documents', 'Hollow Assets', globals().get('FOLDER', 'units'))
 log = []
 for uid in UNITS:
     t = time.time()
