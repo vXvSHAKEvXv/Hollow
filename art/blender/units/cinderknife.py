@@ -1,4 +1,4 @@
-# Cinderknife (Infernal / Assassin, demon, assassin; ability Ember Dance). A slim char-skinned demon rogue in a
+# Cinderknife (Berserker / Assassin, demon, assassin; ability Ember Dance). A slim char-skinned demon rogue in a
 # crimson hood and trailing scarf, two glowing eyes in the shadow and a glowing ember dagger in each hand.
 import bpy, math, os
 from mathutils import Vector

@@ -204,7 +204,8 @@ export const UNIT_ART = {
 
 export function Portrait({ defId, size = 64, className = '' }) {
   const d = UNIT_BY_ID[defId];
-  const [faction, cls] = d.traits;
+  const [first, cls] = d.traits;
+  const faction = d.look || first;
   const p = FACTION_PALETTE[faction];
   const gid = `pg-${defId}`;
   if (UNIT_ART[defId]) {
