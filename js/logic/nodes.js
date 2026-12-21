@@ -79,7 +79,7 @@ export function restChoose(state, id) {
 export function makeTreasure(state, nodeId) {
   const rng = makeRng(hashSeed(state.seed, 'treasure', nodeId));
   const relic = rollRelicOfRarity(rng, state.relics, state.act >= 2 ? ['rare', 'legendary'] : ['common', 'rare']);
-  const gold = 30 + state.act * 10 + rng.int(11);
+  const gold = Math.min(20, 14 + state.act * 2 + rng.int(3)); // strongbox: 16-18 in act 1, up to 20 later
   const recruitCost = Math.min(5, state.act + 2);
   const recruit = rng.pick(UNITS.filter((u) => u.cost === recruitCost)).id;
   return {
