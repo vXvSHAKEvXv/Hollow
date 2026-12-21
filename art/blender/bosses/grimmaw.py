@@ -23,6 +23,8 @@ materials({
     'white':   ('#fffaf0', 0.6),
     'iris':    ('#ff3a2a', 0.6, '#ff3a2a', 2.2),
     'pupil':   '#1c0f14',
+    'rune': ('#ff3a2a', 0.0, '#ff5a3a', 2.4),
+    'breath': ('#e8eef8', 0.0, '#e8eef8', 0.5),
 }, 'GRM')
 
 for s, sd in SIDES:
@@ -61,6 +63,17 @@ for k, z in enumerate((0.98, 1.06)):
 taper('Axe_wrap', 'red', (0.372, -0.055, 0.82), (0.371, -0.057, 0.88), 0.022, 0.022, cap=False)
 
 # head: snarling wolf, skull helm
+# ---- epic detail: bone chest plates, glowing blood runes, chained wrists, tufted mantle, a bloodied axe ----
+for i, (z, w) in enumerate(((0.62, 0.11), (0.55, 0.1), (0.48, 0.085))):
+    box(f'Plate_bone_{i}', 'bone', (0, -0.165 + (0.62 - z) * 0.06, z), (w * 2, 0.02, 0.04), (R(-10), 0, 0), bevel=0.012)
+for i, (x, z) in enumerate(((-0.12, 0.5), (0.14, 0.46), (-0.06, 0.4))):
+    box(f'Rune_{i}', 'rune', (x, -0.15, z), (0.03, 0.008, 0.012), (0, R(35 if i % 2 else -35), 0), bevel=0.002)
+for i in range(10):
+    a = R(i * 36)
+    cone(f'Mantle_tuft_{i}', 'fur', (0.24 * math.sin(a), 0.03 - 0.22 * math.cos(a), 0.79), 0.04, 0.0, 0.1, (R(-35) * math.cos(a), R(35) * math.sin(a), 0), (1, 0.5, 1))
+for k, (dx, dz) in enumerate(((-0.03, 0.0), (0.0, -0.04), (0.02, 0.05))):
+    sphere(f'Blood_{k}', 'blood', (0.41 + dx, -0.12, 0.95 + dz), (0.018, 0.008, 0.014), seg=8)
+
 HZ = 0.94
 sphere('Head', 'fur', (0, -0.05, HZ), (0.13, 0.12, 0.12))
 taper('Snout', 'fur', (0, -0.14, HZ - 0.02), (0, -0.27, HZ - 0.05), 0.07, 0.045)
@@ -79,5 +92,15 @@ sphere('Helm', 'bone', (0, 0.0, HZ + 0.1), (0.1, 0.09, 0.045))
 for s, sd in SIDES:
     curve(f'Helm_horn_{sd}', 'bone', [(0.08 * s, 0.0, HZ + 0.12), (0.16 * s, 0.0, HZ + 0.15), (0.21 * s, -0.03, HZ + 0.22), (0.2 * s, -0.08, HZ + 0.27)], 0.028, [1, 0.8, 0.5, 0.1])
 
+# ---- epic detail: a wider snarl with a second row of teeth, a torn ear, glowing helm sockets, frosty breath ----
+for i in range(4):
+    cone(f'Fang_row_{i}', 'white', (-0.033 + i * 0.022, -0.24, HZ - 0.08), 0.006, 0.0, 0.02, (R(180), 0, 0))
+cone('Ear_torn', 'blood', (0.1, -0.035, HZ + 0.14), 0.012, 0.0, 0.03, (R(-15), R(25), 0))
+for s, sd in SIDES:
+    sphere(f'Helm_socket_{sd}', 'rune', (0.035 * s, -0.08, HZ + 0.11), (0.014, 0.008, 0.01), seg=8)
+    taper(f'Head_paint_{sd}', 'rune', (0.03 * s, -0.17, HZ + 0.07), (0.07 * s, -0.15, HZ - 0.03), 0.006, 0.004)
+for i, (x, y, z, r) in enumerate(((0.0, -0.36, HZ - 0.09, 0.03), (0.03, -0.4, HZ - 0.06, 0.022), (-0.02, -0.42, HZ - 0.03, 0.016))):
+    sphere(f'Head_breath_{i}', 'breath', (x, y, z), (r, r, r), seg=10)
+
 head_rig(('Head', 'Snout', 'Nose', 'Jaw', 'Maw', 'Fang_', 'Ear_', 'Eye_', 'Brow_', 'Scar_face', 'Helm'), pivot=(0, -0.04, 0.78), scale=1.12, rot=(-10, 0, 20))
-finish('GRM', skip=('Scar_', 'Toe_claw_', 'Trophy_', 'Necklace', 'Fang_', 'Eye_', 'Axe_wrap', 'Axe_edge', 'Helm_socket_', 'Maw'))
+finish('GRM', skip=('Scar_', 'Toe_claw_', 'Trophy_', 'Necklace', 'Fang_', 'Eye_', 'Axe_wrap', 'Axe_edge', 'Helm_socket_', 'Maw', 'Rune_', 'Shackle_', 'Chain_', 'Blood_', 'Fang_row_', 'Ear_torn', 'Helm_socket_', 'Head_paint_', 'Head_breath_'))

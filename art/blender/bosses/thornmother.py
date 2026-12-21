@@ -19,6 +19,10 @@ materials({
     'glow':    ('#b8ff5a', 0.0, '#c6ff8a', 3.2),
     'maw':     '#1a0a0e',
     'pupil':   '#1c0f14',
+    'heart': ('#7dff3a', 0.0, '#b8ff5a', 3.4),
+    'pod': ('#e8ff8a', 0.0, '#f4ff8a', 2.4),
+    'skullb': ('#efe4c8', 0.3),
+    'spore': ('#c6ff8a', 0.0, '#c6ff8a', 1.6),
 }, 'THM')
 
 # root legs splaying out
@@ -54,6 +58,20 @@ for s, sd in SIDES:
     curve(f'Vine_arm_{sd}', 'moss', [(0.22 * s, -0.02, 0.64), (0.3 * s, -0.1, 0.57), (0.33 * s, -0.17, 0.52), (0.31 * s, -0.24, 0.48)], 0.01)
 
 # head: craggy bark face, thorn-toothed maw, furious eyes, thorn crown
+# ---- epic detail: a split trunk with a glowing heart caged in roots, hanging trophy skulls, spores ----
+sphere('Heart_cavity', 'maw', (0, -0.17, 0.5), (0.085, 0.04, 0.11))
+sphere('Heart_core', 'heart', (0, -0.19, 0.5), (0.04, 0.02, 0.05), seg=16)
+for i, x in enumerate((-0.07, -0.025, 0.025, 0.07)):
+    curve(f'Heart_root_{i}', 'bark_dk', [(x * 1.3, -0.17, 0.62), (x, -0.215, 0.5), (x * 1.3, -0.17, 0.38)], 0.013)
+for i, (x, z) in enumerate(((-0.19, 0.4), (0.2, 0.34), (0.08, 0.26))):
+    curve(f'Trophy_vine_{i}', 'moss_dk', [(x, -0.16, z + 0.16), (x * 1.05, -0.2, z + 0.06)], 0.006)
+    sphere(f'Trophy_skull_{i}', 'skullb', (x * 1.05, -0.21, z), (0.032, 0.028, 0.034), seg=14)
+    for k in (-1, 1):
+        sphere(f'Trophy_eye_{i}_{k}', 'maw', (x * 1.05 + 0.011 * k, -0.236, z + 0.004), (0.008, 0.004, 0.009), seg=8)
+for s, sd in SIDES:
+    for k in range(3):
+        cone(f'Arm_thorn_{sd}_{k}', 'thorn', (0.26 * s + 0.02 * k * s, -0.06 - 0.07 * k, 0.6 - 0.03 * k), 0.012, 0.0, 0.06, (R(-30), R(70 * s), 0))
+
 HZ = 0.86
 sphere('Head', 'bark', (0, -0.06, HZ), (0.15, 0.13, 0.15))
 sphere('Maw', 'maw', (0, -0.175, HZ - 0.08), (0.075, 0.025, 0.04))
@@ -72,5 +90,13 @@ for i, (x, y, z, ln, a) in enumerate(((-0.1, 0.0, HZ + 0.12, 0.2, -30), (-0.04, 
 for i, (x, z) in enumerate(((-0.13, HZ - 0.04), (0.13, HZ - 0.06))):
     curve(f'Hair_moss_{i}', 'moss_dk', [(x, -0.04, z + 0.05), (x * 1.3, -0.02, z - 0.06), (x * 1.2, 0.0, z - 0.18)], 0.03, [1, 0.7, 0.2])
 
+# ---- epic detail: a second pair of small eyes, glowing seed pods in the crown, dripping sap ----
+for s, sd in SIDES:
+    sphere(f'Eye_{sd}_2_socket', 'maw', (0.1 * s, -0.15, HZ + 0.075), (0.02, 0.012, 0.014), seg=10)
+    sphere(f'Eye_{sd}_2_glow', 'glow', (0.1 * s, -0.16, HZ + 0.075), (0.012, 0.006, 0.008), seg=10)
+    taper(f'Head_drip_{sd}', 'heart', (0.04 * s, -0.19, HZ - 0.1), (0.045 * s, -0.19, HZ - 0.16), 0.007, 0.003)
+for i, (x, y, z) in enumerate(((-0.1, -0.02, HZ + 0.27), (0.06, -0.06, HZ + 0.33), (0.13, 0.0, HZ + 0.26))):
+    sphere(f'Crown_pod_{i}', 'pod', (x, y, z), (0.022, 0.022, 0.03), seg=12)
+
 head_rig(('Head', 'Maw', 'Tooth_', 'Eye_', 'Brow_', 'Nose', 'Crown_', 'Hair_moss_'), pivot=(0, -0.04, 0.72), scale=1.1, rot=(-6, 0, 20))
-finish('THM', skip=('Groove_', 'Thorn_body_', 'Flower_', 'Berry_', 'Thornling_L_eye', 'Thornling_R_eye', 'Thornling_L_spike', 'Thornling_R_spike', 'Tooth_', 'Eye_', 'Crown_thorn_', 'Claw_'))
+finish('THM', skip=('Groove_', 'Thorn_body_', 'Flower_', 'Berry_', 'Thornling_L_eye', 'Thornling_R_eye', 'Thornling_L_spike', 'Thornling_R_spike', 'Tooth_', 'Eye_', 'Crown_thorn_', 'Claw_', 'Heart_core', 'Heart_root_', 'Trophy_', 'Spore_', 'Arm_thorn_', 'Head_drip_', 'Crown_pod_'))
