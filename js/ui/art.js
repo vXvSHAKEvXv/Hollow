@@ -289,7 +289,72 @@ const RELIC_GLYPHS = {
   heart: 'M16 28 C6 20 2 15 2 10 C2 5 6 3 9.5 3 C12.5 3 14.5 5 16 7 C17.5 5 19.5 3 22.5 3 C26 3 30 5 30 10 C30 15 26 20 16 28 Z',
 };
 
+// Rendered relic models (art/blender/relics). Character passives and enemy affixes keep their line glyphs.
+const RELIC_ART = new Set([
+  'warbanner',
+  'goldcrown',
+  'chalice',
+  'contract',
+  'phoenix',
+  'aegis',
+  'prism',
+  'fang',
+  'ledger',
+  'edge',
+  'thorns',
+  'hourglass',
+  'tome',
+  'belt',
+  'coin',
+  'horn',
+  'motley',
+  'prismmany',
+  'bloodline',
+  'bloodcodex',
+  'feraltotem',
+  'gravelantern',
+  'lonewolf',
+  'compound',
+  'princeseal',
+  'satchel',
+  'goose',
+  'loadeddice',
+  'favor',
+  'streaker',
+  'echostone',
+  'siphon',
+  'spellblade',
+  'phylactery',
+  'grimoire',
+  'bell',
+  'circle',
+  'broodegg',
+  'worldseed',
+  'souljar',
+  'bloodoath',
+  'doomclock',
+  'stakes',
+  'laststand',
+  'martyr',
+  'solitary',
+  'chr_aldric',
+  'chr_vexa',
+  'chr_grimble',
+  'chr_morrow',
+  'chr_kaela',
+  'chr_osric',
+  'tyrant',
+  'emberheart',
+  'agesglass',
+  'purse',
+  'warhost',
+]);
+
 export function RelicIcon({ relic, size = 34 }) {
+  if (RELIC_ART.has(relic.id)) {
+    const px = Math.round(size * 1.35);   // the models fill their square; line glyphs leave a margin
+    return h('img', { src: `assets/relics/relic_${relic.id}.webp`, width: px, height: px, className: 'relic-icon art', alt: '', draggable: false, loading: 'lazy' });
+  }
   return h('svg', { viewBox: '0 0 32 32', width: size, height: size, className: 'relic-icon', 'aria-hidden': true },
     h('path', { d: RELIC_GLYPHS[relic.glyph], fill: 'none', stroke: relic.color, strokeWidth: 2.2, strokeLinejoin: 'round', strokeLinecap: 'round' }));
 }
