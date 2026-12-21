@@ -1,4 +1,4 @@
-# Gorehorn the Untamed (Beast / Berserker, minotaur, bruiser; legendary; ability Stampede). A massive bull-headed
+# Gorehorn the Untamed (Infernal / Guardian, minotaur, bruiser; legendary; ability Stampede). A massive bull-headed
 # minotaur with huge curved horns, a gold nose ring, red war paint, a shaggy fur mantle and kilt, and a giant
 # double-bitted war axe.
 import bpy, math, os

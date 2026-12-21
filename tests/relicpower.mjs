@@ -4,7 +4,7 @@ const N = +process.argv[2] || 40;
 const comp = (ids, star = 2) => autoFormation(ids.map((d) => ({ defId: d, star: ['huntress','ursoth','archlich','gorehorn','aurelia','dreadknight','treant','warlock','starcaller','roc','seraph','priestess'].includes(d) ? 1 : star })));
 const BUILDS = {
   neutral:   comp(['bramble', 'reaver', 'paladin', 'imp', 'grovestalker', 'acolyte', 'shade', 'centaur']),
-  berserk:   comp(['reaver', 'zealot', 'ghoul', 'ashwolf', 'badger', 'gorehorn', 'imp', 'hexweaver']),
+  berserk:   comp(['reaver', 'zealot', 'ghoul', 'ashwolf', 'badger', 'ursoth', 'imp', 'hexweaver']),
   beast:     comp(['ashwolf', 'badger', 'boar', 'bloodfang', 'centaur', 'roc', 'fenwitch', 'thornspeaker']),
   celestial: comp(['acolyte', 'dawnarcher', 'lantern', 'oracle', 'paladin', 'seraph', 'ghoul', 'hexweaver']),
   wide:      comp(['bramble', 'imp', 'ashwolf', 'acolyte', 'shade', 'bonearcher', 'zealot', 'oracle']),

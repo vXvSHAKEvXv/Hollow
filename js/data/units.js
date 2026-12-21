@@ -72,7 +72,7 @@ export const UNITS = [
   // ---- Legendary (5) ----
   U('archlich',  'Archlich Varkoth',    5, 'Undead',    'Arcanist',  [1050, 68, 0.75, 3, 30, 45, 100, 40], 'raisedead',  [480, 800, 2400],  'The Hollow Crown',            'Summoner',   'skull',    30),
   U('huntress',  'Ylvarra, Wild Huntress',5,'Sylvan',   'Ranger',    [1000, 110, 0.85, 4, 30, 30, 80, 20], 'markprey',   [400, 650, 2000],  'The forest keeps her promises','Marksman',  'elf',      15),
-  U('gorehorn',  'Gorehorn the Untamed',5, 'Beast',     'Berserker', [1500, 120, 0.85, 1, 45, 35, 80, 20], 'stampede',   [300, 520, 1800],  'Lord of the red plains',      'Bruiser',    'bull',     0),
+  U('gorehorn',  'Gorehorn the Untamed',5, 'Infernal',  'Guardian' , [1500, 120, 0.85, 1, 45, 35, 80, 20], 'stampede',   [300, 520, 1800],  'Lord of the red plains',      'Bruiser',    'bull',     0),
   U('ursoth',    'Ursoth, Mountain\u2019s Wrath',5,'Beast','Berserker',[1500, 105, 0.70, 1, 50, 40, 100, 40], 'earthshatter',[300, 520, 1800], 'The avalanche walks',         'Tank',       'bear',     20),
   U('aurelia',   'Aurelia, Dawn Queen', 5, 'Celestial', 'Mystic',    [1150, 75, 0.75, 3, 35, 45, 100, 50], 'sunrise',    [460, 720, 2200],  'Last light of the empire',    'Support',    'angel',    10),
 ];
