@@ -86,7 +86,7 @@ export function MenuModal({ state, dispatch, onClose }) {
       h('div', { className: 'help' },
         h('h4', null, 'How to play'),
         h('ul', null,
-          h('li', null, 'Buy units from the shop. Three copies of a unit merge into a 2★; three 2★ merge into a 3★.'),
+          h('li', null, 'Buy units from the shop. Three copies of a unit merge into a 2★; three 2★ merge into a 3★. A unit you have at 3★ stops appearing in the shop until it leaves your warband.'),
           h('li', null, 'Drag units from the bench onto your half of the battlefield, or click a unit and then a tile. Your level sets how many you can field.'),
           h('li', null, 'Units sharing a trait unlock synergies — see the panel on the left. Each different unit counts once: extra copies of the same unit add no synergy.'),
           h('li', null, 'Each act is a branching map. Pick your path: battles, elites (relics), events (choices with costs), merchants, rest sites and treasure. Each act ends with a boss; losing to a boss ends the run.'),

@@ -27,20 +27,38 @@ export function poolRemaining(state, defId) {
   return Math.max(0, POOL_SIZE[d.cost] - ownedCopies(state, defId));
 }
 
-function rollOne(state, rng) {
+// Units the player already has at 3★ (on the board or the bench). They stop appearing in the shop
+// until that 3★ unit is gone.
+export function maxedUnits(state) {
+  const set = new Set();
+  for (const u of Object.values(state.units || {})) if (u.star >= 3) set.add(u.defId);
+  return set;
+}
+
+// Clears shop offers for units the player has at 3★ (after a combine, an event, or a locked shop).
+export function pruneShop(state) {
+  if (!state?.shop?.length) return state;
+  const maxed = maxedUnits(state);
+  if (!maxed.size || !state.shop.some((id) => id && maxed.has(id))) return state;
+  return { ...state, shop: state.shop.map((id) => (id && maxed.has(id) ? null : id)) };
+}
+
+function rollOne(state, rng, maxed) {
   const odds = SHOP_ODDS[state.level];
+  const weight = (u) => (maxed.has(u.id) ? 0 : poolRemaining(state, u.id));
   for (let attempt = 0; attempt < 6; attempt++) {
     const cost = rng.weighted([1, 2, 3, 4, 5], (c) => odds[c - 1]);
-    const choice = rng.weighted(UNITS.filter((u) => u.cost === cost), (u) => poolRemaining(state, u.id));
+    const choice = rng.weighted(UNITS.filter((u) => u.cost === cost), weight);
     if (choice) return choice.id;
   }
-  return rng.weighted(UNITS, (u) => poolRemaining(state, u.id))?.id ?? null;
+  return rng.weighted(UNITS, weight)?.id ?? null;
 }
 
 export function rollShop(state) {
   const rng = makeRng(state.rngState);
   const shop = [];
-  for (let i = 0; i < shopSize(state); i++) shop.push(rollOne(state, rng));
+  const maxed = maxedUnits(state);
+  for (let i = 0; i < shopSize(state); i++) shop.push(rollOne(state, rng, maxed));
   return { ...state, shop, rngState: rng.state };
 }
 
