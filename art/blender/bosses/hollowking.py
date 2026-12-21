@@ -21,6 +21,9 @@ materials({
     'rust':    '#7a4a3a',
     'pupil':   '#1c0f14',
     'white':   ('#fffaf0', 0.6),
+    'soul': ('#c8ffe0', 0.0, '#c8ffe0', 1.4),
+    'bell': ('#8a7a4a', 0.8),
+    'iron':    ('#5d6478', 0.8),
 }, 'HKG')
 
 for s, sd in SIDES:
@@ -68,6 +71,22 @@ for k, z in enumerate((0.33, 0.2)):
     box(f'Sword_notch_{k}', 'pupil', (0.305, -0.188, z), (0.02, 0.006, 0.02), (0, R(45), 0), bevel=0.002)
 
 # head: grinning skull with grave fire, spiked crown
+# ---- epic detail: a ribcage window with a burning heart, the grave bell, a throne-high collar of spikes,
+#      rune-lit sword, chains, and souls rising around him ----
+sphere('Chest_window', 'pupil', (0, -0.14, 0.6), (0.07, 0.03, 0.08))
+sphere('Chest_heart', 'fire', (0, -0.15, 0.6), (0.03, 0.015, 0.035), seg=12)
+for i in range(7):
+    a = R(-75 + i * 25)
+    cone(f'Collar_spike_{i}', 'plate', (0.17 * math.sin(a), 0.07 - 0.12 * math.cos(a), 0.86), 0.025, 0.0, 0.16 + 0.05 * (i % 2), (R(-15) * math.cos(a), R(20) * math.sin(a), 0))
+curve('Bell_chain', 'iron', [(0.12, -0.12, 0.44), (0.15, -0.14, 0.36)], 0.006, kind='POLY')
+cone('Bell', 'bell', (0.15, -0.14, 0.31), 0.045, 0.018, 0.07)
+sphere('Bell_clapper', 'fire', (0.15, -0.14, 0.27), (0.012, 0.012, 0.012), seg=8)
+for k, z in enumerate((0.2, 0.28, 0.36)):
+    box(f'Sword_rune_{k}', 'fire', (0.255, -0.19, z), (0.016, 0.006, 0.022), (0, R(45), 0), bevel=0.002)
+for s, sd in SIDES:
+    for k in range(3):
+        torus(f'Chain_{sd}_{k}', 'iron', (0.27 * s, -0.08 - 0.03 * k, 0.66 - 0.04 * k), 0.016, 0.005, (R(90), R(60 * k), 0))
+
 skull('bone', 'fire', c=(0, -0.05, 0.92))
 for s, sd in SIDES:
     box(f'Brow_{sd}', 'bone', (0.04 * s, -0.125, 0.955), (0.065, 0.025, 0.018), (0, R(28 * s), 0), bevel=0.006)
@@ -82,5 +101,13 @@ for i, a in enumerate((-35, 0, 35)):
 for i, (x, hh) in enumerate(((-0.03, 0.08), (0.02, 0.1))):
     cone(f'Crown_fire_{i}', 'fire', (x, -0.04, 1.06 + hh / 2), 0.025, 0.0, hh)
 
+# ---- epic detail: ghost-fire streaming up from the eye sockets, a cracked skull, a taller crown ----
+for s, sd in SIDES:
+    cone(f'Eye_{sd}_flame', 'fire', (0.036 * s, -0.12, 0.97), 0.014, 0.0, 0.07, (R(-20), R(-10 * s), 0))
+taper('Skull_crack', 'pupil', (0.05, -0.11, 0.99), (0.02, -0.125, 0.95), 0.005, 0.003)
+for i in range(4):
+    a = R(i * 90 + 45)
+    cone(f'Crown_tall_{i}', 'plate_lt', (0.075 * math.sin(a), -0.04 - 0.075 * math.cos(a), 1.12), 0.014, 0.0, 0.16, (R(-8) * math.cos(a), R(8) * math.sin(a), 0))
+
 head_rig(('Skull', 'Jaw', 'Tooth_', 'Eye_', 'Nose_hole', 'Brow_', 'Beard_bone', 'Crown'), pivot=(0, -0.03, 0.78), scale=1.12, rot=(-8, 0, 20))
-finish('HKG', skip=('Rib_', 'Chest_gem', 'Shield_eye_', 'Sword_pommel', 'Sword_notch_', 'Tooth_', 'Eye_', 'Nose_hole', 'Crown_gem_', 'Crown_fire_'))
+finish('HKG', skip=('Rib_', 'Chest_gem', 'Shield_eye_', 'Sword_pommel', 'Sword_notch_', 'Tooth_', 'Eye_', 'Nose_hole', 'Crown_gem_', 'Crown_fire_', 'Chest_heart', 'Bell_clapper', 'Sword_rune_', 'Chain_', 'Soul_', 'Skull_crack'))

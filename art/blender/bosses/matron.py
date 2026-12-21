@@ -19,6 +19,8 @@ materials({
     'soul':    ('#9dff7a', 0.0, '#9dff7a', 3.0),
     'hollow':  '#0e0a14',
     'pupil':   '#1c0f14',
+    'wisp': ('#c8ffe0', 0.0, '#c8ffe0', 1.4),
+    'tear': ('#9dff7a', 0.0, '#9dff7a', 2.0),
 }, 'MTR')
 
 curve('Tail', 'ghost', [(0, 0.02, 0.3), (0.0, 0.08, 0.2), (0.07, 0.16, 0.14), (0.16, 0.26, 0.16)], 0.09, [1.0, 0.75, 0.45, 0.1])
@@ -52,6 +54,18 @@ for k in range(4):
     cone(f'Claw_R_{k}', 'ghost_dk', (0.27 + (k - 1.5) * 0.016, -0.15, 0.93), 0.006, 0.0, 0.08, (R(-20), 0, 0))
 
 # head: gaunt hollow face under a long veil
+# ---- epic detail: a second pair of reaching arms, shackled chains, a third ghost child, souls swirling ----
+for s, sd in SIDES:
+    arm(f'Arm2_{sd}', 'ghost', (0.1 * s, 0.0, 0.6), (0.2 * s, -0.12, 0.52), (0.22 * s, -0.24, 0.5), 0.02, 0.016, 'ghost', 0.022)
+    for k in range(4):
+        cone(f'Claw2_{sd}_{k}', 'ghost_dk', (0.22 * s + (k - 1.5) * 0.014, -0.27, 0.49), 0.005, 0.0, 0.06, (R(100), 0, 0))
+sphere('Child_C', 'ghost', (0.02, -0.22, 0.24), (0.045, 0.04, 0.05), seg=16)
+for k in (-1, 1):
+    sphere(f'Child_C_eye_{k}', 'hollow', (0.02 + 0.014 * k, -0.258, 0.25), (0.01, 0.005, 0.013), seg=8)
+for i in range(6):
+    a = R(-75 + i * 30)
+    sphere(f'Hem_rune_{i}', 'tear', (0.218 * math.sin(a), -0.218 * math.cos(a), 0.275), (0.012, 0.006, 0.016), seg=8)
+
 HZ = 0.9
 sphere('Head', 'ghost', (0, -0.02, HZ), (0.1, 0.095, 0.12))
 for s, sd in SIDES:
@@ -67,5 +81,12 @@ for i in range(5):
 for i, a in enumerate((-50, -25, 0, 25, 50)):
     cone(f'Crown_{i}', 'iron', (0.09 * math.sin(R(a)), -0.01 - 0.07 * math.cos(R(a)), HZ + 0.15 - abs(a) * 0.0006), 0.014, 0.0, 0.1 if i == 2 else 0.07, (R(-15), R(a * 0.4), 0))
 
+# ---- epic detail: glowing tears streaking from the hollow eyes, a cracked jaw, longer veil tatters ----
+for s, sd in SIDES:
+    taper(f'Eye_{sd}_tear', 'tear', (0.04 * s, -0.106, HZ - 0.015), (0.045 * s, -0.1, HZ - 0.09), 0.006, 0.003)
+taper('Mouth_crack', 'hollow', (0.0, -0.104, HZ - 0.1), (0.015, -0.1, HZ - 0.14), 0.006, 0.003)
+for i in range(4):
+    cone(f'Veil_tatter_{i}', 'veil', (-0.13 + i * 0.085, 0.05, HZ - 0.12), 0.025, 0.0, 0.14, (R(180), 0, 0))
+
 head_rig(('Head', 'Eye_', 'Cheek_', 'Brow_', 'Mouth', 'Veil', 'Crown'), pivot=(0, -0.01, 0.76), scale=1.1, rot=(-6, 0, 20))
-finish('MTR', skip=('Rib_', 'Chain_', 'Child_L_eye', 'Child_R_eye', 'Child_L_mouth', 'Child_R_mouth', 'Claw_', 'Lantern', 'Eye_', 'Mouth', 'Cheek_'))
+finish('MTR', skip=('Rib_', 'Chain_', 'Child_L_eye', 'Child_R_eye', 'Child_L_mouth', 'Child_R_mouth', 'Claw_', 'Lantern', 'Eye_', 'Mouth', 'Cheek_', 'Claw2_', 'Shackle_', 'Child_C_eye_', 'Soul_', 'Hem_rune_', 'Mouth_crack'))

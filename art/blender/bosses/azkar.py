@@ -22,6 +22,7 @@ materials({
     'white':   ('#fffaf0', 0.6),
     'iris':    ('#ffd27a', 0.0, '#ffd27a', 3.0),
     'pupil':   '#1c0f14',
+    'ember': ('#ff9a3c', 0.0, '#ff9a3c', 2.0),
 }, 'AZK')
 
 for s, sd in SIDES:
@@ -58,6 +59,17 @@ for i, (dx, dz, hh) in enumerate(((0.0, 0.06, 0.12), (-0.03, 0.04, 0.08), (0.03,
     cone(f'Hand_fire_{i}', 'flame' if i == 0 else 'lava', (0.32 + dx, -0.15, 0.7 + dz), 0.03, 0.0, hh)
 
 # head: sneering demon face, huge curling horns, crown of fire
+# ---- epic detail: char chest armour with gold spikes, burning hem, wing finger-bones, drifting embers ----
+sphere('Chestplate', 'char_lt', (0, -0.05, 0.66), (0.17, 0.11, 0.1))
+for s in (-1, 1):
+    cone(f'Chest_spike_{s}', 'gold', (0.1 * s, -0.13, 0.7), 0.016, 0.0, 0.06, (R(70), 0, R(-20 * s)))
+for i in range(9):
+    a = R(-80 + i * 20)
+    cone(f'Hem_flame_{i}', 'lava', (0.225 * math.sin(a), -0.225 * math.cos(a), 0.18), 0.025, 0.0, 0.05 + 0.03 * (i % 3))
+for s, sd in SIDES:
+    for k, (x, y, z) in enumerate(((0.36, 0.25, 0.95), (0.44, 0.26, 0.88), (0.5, 0.27, 0.8))):
+        curve(f'Wing_{sd}_finger_{k}', 'char', [(0.3 * s, 0.22, 0.92), (x * s, y, z), (x * s + 0.02 * s, y + 0.01, z - 0.18)], 0.009)
+
 HZ = 0.92
 sphere('Head', 'skin', (0, -0.03, HZ), (0.12, 0.115, 0.125))
 sphere('Jaw', 'skin', (0, -0.09, HZ - 0.08), (0.085, 0.06, 0.05))
@@ -77,5 +89,14 @@ for i in range(5):
 for i, (x, hh) in enumerate(((-0.05, 0.14), (0.0, 0.2), (0.05, 0.15))):
     cone(f'Crown_fire_{i}', 'flame' if i == 1 else 'lava', (x, -0.02, HZ + 0.2 + hh / 2), 0.03, 0.0, hh)
 
+# ---- epic detail: a mane of fire, a second pair of horns, molten cracks across the face, a wide fanged snarl ----
+for i, (x, y, z, hh, a) in enumerate(((-0.1, 0.06, HZ + 0.03, 0.18, 30), (-0.05, 0.08, HZ + 0.08, 0.2, 15), (0.0, 0.09, HZ + 0.1, 0.22, 0), (0.05, 0.08, HZ + 0.08, 0.2, -15), (0.1, 0.06, HZ + 0.03, 0.18, -30))):
+    cone(f'Head_mane_{i}', 'lava' if i % 2 else 'flame', (x, y, z + hh / 2), 0.04, 0.0, hh, (R(-25), R(a), 0))
+for s, sd in SIDES:
+    cone(f'Horn_{sd}_small', 'horn', (0.1 * s, -0.07, HZ + 0.06), 0.02, 0.0, 0.08, (R(-35), R(30 * s), 0))
+    curve(f'Head_crack_{sd}', 'lava', [(0.06 * s, -0.115, HZ + 0.06), (0.08 * s, -0.11, HZ + 0.0), (0.06 * s, -0.12, HZ - 0.05)], 0.005)
+for i in range(4):
+    cone(f'Fang_row_{i}', 'white', (-0.03 + i * 0.02, -0.142, HZ - 0.07), 0.006, 0.0, 0.018, (R(180), 0, 0))
+
 head_rig(('Head', 'Jaw', 'Eye_', 'Brow_', 'Mouth', 'Fang_', 'Goatee', 'Horn_', 'Crown'), pivot=(0, -0.02, 0.78), scale=1.1, rot=(-8, 0, 20))
-finish('AZK', skip=('Crack_', 'Heart', 'Meteor_crack_', 'Meteor_flame_', 'Hand_fire_', 'Crown_fire_', 'Fang_', 'Eye_', 'Mouth', 'Staff_claw_', 'Wing_L_tear', 'Wing_R_tear', 'Claw_R_'))
+finish('AZK', skip=('Crack_', 'Heart', 'Meteor_crack_', 'Meteor_flame_', 'Hand_fire_', 'Crown_fire_', 'Fang_', 'Eye_', 'Mouth', 'Staff_claw_', 'Wing_L_tear', 'Wing_R_tear', 'Claw_R_', 'Chest_spike_', 'Hem_flame_', 'Wing_L_finger', 'Wing_R_finger', 'Ember_', 'Head_mane_', 'Head_crack_', 'Fang_row_'))
