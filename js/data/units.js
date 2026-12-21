@@ -17,6 +17,7 @@ import { ABILITIES } from './abilities.js';
 export { ABILITIES };
 
 // job: the unit's tactical role. species/hue: portrait variation.
+// `look` (optional) sets the palette faction for a unit whose traits hold no faction.
 const U = (id, name, cost, faction, cls, s, ability, v, title, job, species, hue) => ({
   id, name, cost, traits: [faction, cls], title, job, species, hue,
   hp: s[0], ad: s[1], as: s[2], range: s[3], armor: s[4], mr: s[5], mana: s[6], startMana: s[7],
@@ -56,7 +57,7 @@ export const UNITS = [
   U('centaur',   'Hornbow Centaur',     3, 'Beast',     'Ranger',    [680, 72, 0.80, 4, 25, 20, 70, 10], 'hitandrun',    [150, 240, 400],   'Never where you aimed',       'Marksman',   'horse',    0),
   U('plague',    'Plaguebringer',       3, 'Undead',    'Mystic',    [700, 50, 0.65, 2, 25, 30, 80, 30], 'miasma',       [290, 460, 800],   'Censer of rot',               'Controller', 'beak',     0),
   U('bloodfang', 'Bloodfang Stalker',   3, 'Beast',     'Assassin',  [670, 84, 0.85, 1, 25, 20, 70, 10], 'rend',         [220, 350, 600],   'Scent of the wounded',        'Assassin',   'wolf',     -30),
-  U('cinderknife','Cinderknife',        3, 'Infernal',  'Assassin',  [640, 86, 0.85, 1, 22, 20, 70, 10], 'emberdance',   [160, 250, 420],   'Blade quenched in magma',     'Assassin',   'demon',    20),
+  { ...U('cinderknife','Cinderknife',        3, 'Berserker', 'Assassin',  [640, 86, 0.85, 1, 22, 20, 70, 10], 'emberdance',   [160, 250, 420],   'Blade quenched in magma',     'Assassin',   'demon',    20), look: 'Infernal' }, // Berserker/Assassin, drawn in Infernal colours
   U('banshee',   'Wailing Banshee',     3, 'Undead',    'Assassin',  [640, 70, 0.80, 1, 20, 30, 80, 20], 'wail',         [180, 280, 480],   'Her grief has a voice',       'Assassin',   'ghost',    0),
   U('ghoul',     'Barrow Ghoul',        3, 'Undead',    'Berserker', [800, 72, 0.75, 1, 32, 20, 70, 10], 'devour',       [200, 320, 550],   'Gnawer of tombs',             'Bruiser',    'ghoul',    0),
 
