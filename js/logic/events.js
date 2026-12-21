@@ -16,7 +16,7 @@ const stars = (n) => '★'.repeat(n);
 export function hurt(state, n) { return { ...state, hp: Math.max(1, state.hp - n) }; }
 export function healHp(state, n) { return { ...state, hp: Math.min(state.maxHp, state.hp + n) }; }
 export function giveRelic(state, id) {
-  if (!id) return { state: { ...state, gold: state.gold + 25 }, text: 'There was nothing left to find, so you took 25 gold instead.' };
+  if (!id) return { state: { ...state, gold: state.gold + 20 }, text: 'There was nothing left to find, so you took 20 gold instead.' };
   let s = { ...state, relics: [...state.relics, id] };
   const fx = RELIC_BY_ID[id].fx;
   if (fx.shopSlots) s = { ...s, shop: fx.shopSlots > 0 ? [...s.shop, ...Array(fx.shopSlots).fill(null)] : s.shop.slice(0, s.shop.length + fx.shopSlots) };
