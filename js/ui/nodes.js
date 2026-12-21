@@ -83,7 +83,7 @@ export function TreasureScreen({ state, dispatch }) {
   return h(Stage, { kind: 'treasure', eyebrow: `Act ${state.act} · Treasure`, title: 'The Forgotten Vault' },
     h('p', { className: 'muted' }, 'Three chests, and the floor is already sinking. You can carry only one.'),
     h('div', { className: 'chests' }, state.treasure.chests.map((c, i) =>
-      h('button', { key: i, className: cx('chest', c.kind), onClick: () => dispatch({ type: 'TREASURE_PICK', idx: i }) },
+      h('button', { key: i, className: cx('chest', 'chest-' + c.kind), onClick: () => dispatch({ type: 'TREASURE_PICK', idx: i }) },
         h('div', { className: 'chest-art' },
           c.kind === 'relic' ? h(RelicIcon, { relic: RELIC_BY_ID[c.id], size: 60 }) : c.kind === 'gold' ? h(GoldIcon, { size: 54 }) : h(Portrait, { defId: c.defId, size: 70 })),
         h('b', null, c.label), h('p', null, c.text)))),
