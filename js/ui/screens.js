@@ -87,6 +87,7 @@ export function MenuModal({ state, dispatch, onClose }) {
         h('h4', null, 'How to play'),
         h('ul', null,
           h('li', null, 'Buy units from the shop. Three copies of a unit merge into a 2★; three 2★ merge into a 3★. A unit you have at 3★ stops appearing in the shop until it leaves your warband.'),
+          h('li', null, 'Rerolling the shop costs 2 gold, then 1 gold more for each reroll after that. The price goes back to 2 gold at the next battle’s shop.'),
           h('li', null, 'Renown: every battle you win makes all later enemies 2% stronger in every stat (+2% after the first win, +4% after the second, and so on). Events, shops and rests do not add to it.'),
           h('li', null, 'Drag units from the bench onto your half of the battlefield, or click a unit and then a tile. Your level sets how many you can field.'),
           h('li', null, 'Units sharing a trait unlock synergies — see the panel on the left. Each different unit counts once: extra copies of the same unit add no synergy.'),

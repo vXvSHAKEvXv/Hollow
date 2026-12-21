@@ -19,7 +19,7 @@ export const RELICS = [
   { id: 'fang', tag: 'Combat',       name: 'Vampiric Fang',     rarity: 'rare',     color: '#8e1b2f', glyph: 'fang',
     text: 'Allies heal for 12% of the damage they deal.',               fx: { lifesteal: 0.12 } },
   { id: 'ledger', tag: 'Economy',     name: "Merchant's Ledger", rarity: 'common',   color: '#a07a45', glyph: 'ledger',
-    text: 'Rerolling the shop costs 1 gold instead of 2.',              fx: { rerollDiscount: 1 } },
+    text: 'Rerolling the shop costs 1 gold less.',                    fx: { rerollDiscount: 1 } },
   { id: 'edge', tag: 'Combat',       name: "Executioner's Edge",rarity: 'rare',     color: '#c7c9cc', glyph: 'blade',
     text: 'Allies deal 40% more damage to enemies below 30% health.',   fx: { execute: 0.40 } },
   { id: 'thorns', tag: 'Combat',     name: 'Thorned Mail',      rarity: 'common',   color: '#5e8a4a', glyph: 'thorn',

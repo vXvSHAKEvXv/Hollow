@@ -2,6 +2,7 @@ import { generateMap, availableNodes as avail, FLOORS as FL } from '../js/logic/
 import { newRun, reducer, makeBattle, battleSetup, victoryMod } from '../js/logic/run.js';
 import { addUnit, moveUnit, boardCap } from '../js/logic/team.js';
 import { rollShop } from '../js/logic/shop.js';
+import { rerollCost } from '../js/logic/economy.js';
 import { createBattle, runToEnd, step } from '../js/logic/combat.js';
 let ok=0, fail=0; const t=(name,c)=>{ if(c) ok++; else { fail++; console.log('FAIL',name);} };
 let s=newRun(7); s=s.relicChoices?reducer(s,{type:'PICK_RELIC',id:s.relicChoices[0]}):s;
@@ -45,7 +46,7 @@ t('unlocked shop refreshed', L.shop.every(Boolean));
 // contract relic adds shop slot + ledger reroll cost 1
 let C=newRun(11); C={...C, relicChoices:['contract','ledger','tome'], relicReason:'start'}; C=reducer(C,{type:'PICK_RELIC',id:'contract'}); C=toBattle(C);
 C={...C,gold:10}; C=reducer(C,{type:'REROLL'}); t('contract 6 slots', C.shop.length===6 && C.shop.every(Boolean)); t('reroll cost 2', C.gold===8);
-C={...C, relics:[...C.relics,'ledger']}; C=reducer(C,{type:'REROLL'}); t('ledger reroll 1', C.gold===7);
+C={...C, relics:[...C.relics,'ledger'], shopRerolls:0}; C=reducer(C,{type:'REROLL'}); t('ledger reroll 1', C.gold===7);
 // crown gold at battle start
 let G=newRun(12); G={...G, relicChoices:['goldcrown','ledger','tome']}; G=reducer(G,{type:'PICK_RELIC',id:'goldcrown'}); G=toBattle(G); G=reducer(G,{type:'BUY',slot:0}); const g0=G.gold; G=reducer(G,{type:'AUTO_PLACE'}); G=reducer(G,{type:'START_BATTLE'}); t('crown +2', G.gold===g0+2);
 // cannot travel to unreachable nodes
@@ -99,4 +100,12 @@ let det=true; for (let i=0;i<20;i++){ const mk=()=>createBattle({player:[f('imp'
   const W=reducer(reducer(R,{type:'START_BATTLE'}),{type:'BATTLE_DONE',summary:{winner:'player',survivors:[],units:[]}});
   const L=reducer(reducer(R,{type:'START_BATTLE'}),{type:'BATTLE_DONE',summary:{winner:'enemy',survivors:[],units:[]}});
   t('a win raises renown, a loss does not', victoryMod(W)===0.02 && victoryMod(L)===0); }
+// Reroll price climbs by 1 per reroll and resets at the next shop
+{ let Q=newRun(41); Q=Q.relicChoices?reducer(Q,{type:'PICK_RELIC',id:Q.relicChoices[0]}):Q; Q=toBattle(Q); Q={...Q,gold:100,relics:[],freeRerolls:0};
+  const costs=[]; for(let i=0;i<4;i++){ const g=Q.gold; Q=reducer(Q,{type:'REROLL'}); costs.push(g-Q.gold); }
+  t('reroll costs 2,3,4,5', costs.join()==='2,3,4,5');
+  let F={...Q,shopRerolls:0,freeRerolls:2}; const fc=[]; for(let i=0;i<3;i++){ const g=F.gold; F=reducer(F,{type:'REROLL'}); fc.push(g-F.gold); }
+  t('free rerolls do not raise the price', fc.join()==='0,0,2');
+  let P=newRun(42); P=P.relicChoices?reducer(P,{type:'PICK_RELIC',id:P.relicChoices[0]}):P; P={...P,shopRerolls:6,relics:[]}; P=toBattle(P);
+  t('price resets at the next shop', P.phase==='planning' && rerollCost(P)===2); }
 console.log('passed',ok,'failed',fail);

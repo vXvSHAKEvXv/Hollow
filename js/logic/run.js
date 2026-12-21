@@ -112,7 +112,7 @@ function lossDamage(state, summary) {
 
 function enterBattle(s, encounter) {
   const fx = relicFx(s.relics);
-  let n = { ...s, phase: 'planning', encounter, message: null, freeRerolls: fx.freeRerolls || 0, freeBuys: fx.freeBuys || 0 };
+  let n = { ...s, phase: 'planning', encounter, message: null, freeRerolls: fx.freeRerolls || 0, shopRerolls: 0, freeBuys: fx.freeBuys || 0 };
   if (!n.shopLocked) n = rollShop(n);
   return n;
 }
