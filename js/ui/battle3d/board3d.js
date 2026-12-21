@@ -5,12 +5,13 @@
 //   Units with a model in models.js appear as that model (UnitActor); the rest as portrait cards (CardActor).
 //   Health bars, damage numbers and banners stay in the HTML overlay, placed with camera.js.
 import * as THREE from '../../../vendor/three-r187.js';
-import { createInstance } from './loader.js';
+import { createInstance, applyToonLook } from './loader.js';
 import { UnitActor } from './actor.js';
 import { CardActor } from './cards.js';
 import { Fx3D } from './fx3d.js';
 import { ELEVATION, HALF_W, HALF_H, TARGET, cellWorld, cameraPose } from './camera.js';
 import { modelFor } from '../../data/models.js';
+import { MARGIN, OCT_INSET, WATER, TREES, ROCKS, ACCENTS, PALETTE as TP } from '../../data/terrain.js';
 import { UNIT_BY_ID, RARITY } from '../../data/units.js';
 import { MOVE_MS, GRID_ROWS, GRID_COLS } from '../../logic/combat.js';
 
@@ -53,7 +54,7 @@ export class Board3D {
     const key = new THREE.DirectionalLight('#ffe2b0', 2.6);
     key.position.set(-4, 9, 5); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
-    Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
     key.shadow.bias = -0.0008;
     this.scene.add(key);
     const rim = new THREE.DirectionalLight('#9fb8ff', 0.6); rim.position.set(3, 4, -6); this.scene.add(rim);
@@ -70,17 +71,21 @@ export class Board3D {
 
   _buildBoard() {
     const g = new THREE.Group();
-    // a stone slab under the whole field
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(GRID_COLS + 0.4, 0.3, GRID_ROWS + 0.4), toon('#2a2027'));
-    slab.position.y = -0.15; slab.receiveShadow = true; g.add(slab);
-    // tiles: warm stone on your side, cooler plum stone on the enemy's
-    const tileGeo = new THREE.BoxGeometry(0.95, 0.06, 0.95);
+    const FW = GRID_COLS + MARGIN * 2, FH = GRID_ROWS + MARGIN * 2;
+    // ground: the enemy half and your half, out to the edge of the scenery margin
+    for (const [half, color] of [[0, '#4d3f56'], [1, '#3f5e38']]) {
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(FW, 0.3, FH / 2), toon(color));
+      ground.position.set(0, -0.15, (half - 0.5) * FH / 2); ground.receiveShadow = true; g.add(ground);
+    }
+    // octagon tiles: warm stone on your side, cooler plum stone on the enemy's
+    const r8 = (0.5 - OCT_INSET) / Math.cos(Math.PI / 8);
+    const tileGeo = new THREE.CylinderGeometry(r8, r8 * 1.04, 0.07, 8).rotateY(Math.PI / 8);
     const tiles = new THREE.InstancedMesh(tileGeo, toon('#ffffff'), GRID_ROWS * GRID_COLS);
     const m = new THREE.Matrix4(), col = new THREE.Color();
     let i = 0;
     for (let r = 0; r < GRID_ROWS; r++) for (let c = 0; c < GRID_COLS; c++) {
       const w = cellWorld(r, c);
-      m.makeTranslation(w.x, 0.03, w.z);
+      m.makeTranslation(w.x, 0.035, w.z);
       tiles.setMatrixAt(i, m);
       const mine = r >= GRID_ROWS / 2, alt = (r + c) % 2;
       col.set(mine ? (alt ? '#7a6550' : '#86705a') : (alt ? '#5f4a58' : '#6a5362'));
@@ -89,8 +94,73 @@ export class Board3D {
     tiles.receiveShadow = true; g.add(tiles);
     // the gold midline between the halves
     const mid = new THREE.Mesh(new THREE.BoxGeometry(GRID_COLS, 0.02, 0.05), new THREE.MeshBasicMaterial({ color: '#f3c35a' }));
-    mid.position.set(0, 0.07, 0); g.add(mid);
+    mid.position.set(0, 0.075, 0); g.add(mid);
     this.scene.add(g);
+    this.scene.add(this._buildScenery());
+  }
+
+  // Trees, rocks, water and accents from js/data/terrain.js, in the margin around the grid.
+  _buildScenery() {
+    const g = new THREE.Group();
+    const at = (x, y, h = 0) => new THREE.Vector3(x - GRID_COLS / 2, h, y - GRID_ROWS / 2);
+    const lambert = (color, extra) => new THREE.MeshLambertMaterial({ color, ...extra });
+    const water = lambert(TP.water), deep = lambert(TP.waterDeep);
+    // stream: a flattened tube along the left edge
+    const curve = new THREE.CatmullRomCurve3(WATER.stream.map(([x, y]) => at(x, y, 0.01)));
+    const stream = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, WATER.streamWidth / 2, 6, false), water);
+    stream.scale.y = 0.15; g.add(stream);
+    for (const p of WATER.ponds) {
+      const pond = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.03, 32), deep);
+      pond.position.copy(at(p.x, p.y, 0.005)); pond.scale.set(p.rx, 1, p.ry); g.add(pond);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.03, 32), water);
+      inner.position.copy(at(p.x - p.rx * 0.08, p.y - p.ry * 0.1, 0.015)); inner.scale.set(p.rx * 0.78, 1, p.ry * 0.7); g.add(inner);
+    }
+    for (const [x, y] of WATER.lilies) {
+      const lily = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.01, 12, 1, false, 0, Math.PI * 1.7), lambert(TP.lily));
+      lily.position.copy(at(x, y, 0.035)); g.add(lily);
+    }
+    // trees: a trunk and three leafy balls, darker and cooler on the enemy half
+    const trunkGeo = new THREE.CylinderGeometry(0.035, 0.05, 1, 8), ball = new THREE.IcosahedronGeometry(1, 1);
+    const trunk = lambert(TP.trunk);
+    const leaves = { you: TP.leavesYou.map((c) => lambert(c)), foe: TP.leavesFoe.map((c) => lambert(c)) };
+    for (const t of TREES) {
+      const tree = new THREE.Group(); tree.position.copy(at(t.x, t.y)); tree.scale.setScalar(t.s);
+      const [dark, light] = t.y < GRID_ROWS / 2 ? leaves.foe : leaves.you;
+      const tr = new THREE.Mesh(trunkGeo, trunk); tr.scale.y = 0.32; tr.position.y = 0.16; tree.add(tr);
+      for (const [dx, dy, dz, r, mat] of [[-0.1, 0.36, 0.02, 0.15, dark], [0.1, 0.35, -0.02, 0.15, dark], [0, 0.48, 0, 0.17, light]]) {
+        const b = new THREE.Mesh(ball, mat); b.position.set(dx, dy, dz); b.scale.setScalar(r); tree.add(b);
+      }
+      tree.rotation.y = (t.x * 7 + t.y * 13) % 6.28;
+      g.add(tree);
+    }
+    // rocks: squashed dodecahedra
+    const rockGeo = new THREE.DodecahedronGeometry(1, 0), rockMat = lambert(TP.rock[0]);
+    for (const r of ROCKS) {
+      const rock = new THREE.Mesh(rockGeo, rockMat);
+      rock.position.copy(at(r.x, r.y, 0.04 * r.s)); rock.scale.set(0.13 * r.s, 0.09 * r.s, 0.11 * r.s); rock.rotation.y = r.a * Math.PI / 180;
+      g.add(rock);
+    }
+    // small accents
+    const grass = lambert(TP.grass), cone = new THREE.ConeGeometry(1, 1, 5);
+    for (const a of ACCENTS) {
+      if (a.k === 'grass' || a.k === 'sprig') {
+        for (let k = 0; k < 3; k++) {
+          const blade = new THREE.Mesh(cone, grass); blade.scale.set(0.018, 0.09, 0.018);
+          blade.position.copy(at(a.x + (k - 1) * 0.035, a.y, 0.05)); blade.rotation.z = (k - 1) * 0.3; g.add(blade);
+        }
+      } else if (a.k === 'flower') {
+        const f = new THREE.Mesh(ball, lambert(a.c)); f.scale.setScalar(0.035); f.position.copy(at(a.x, a.y, 0.05)); g.add(f);
+      } else if (a.k === 'mushroom') {
+        const stem = new THREE.Mesh(trunkGeo, lambert('#f7e4bd')); stem.scale.set(0.5, 0.06, 0.5); stem.position.copy(at(a.x, a.y, 0.03)); g.add(stem);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), lambert('#e0443c'));
+        cap.position.copy(at(a.x, a.y, 0.055)); g.add(cap);
+      } else if (a.k === 'pebble') {
+        const p = new THREE.Mesh(rockGeo, rockMat); p.scale.set(0.04, 0.025, 0.035); p.position.copy(at(a.x, a.y, 0.03)); g.add(p);
+      }
+    }
+    applyToonLook(g);
+    g.traverse((o) => { if (o.isMesh && !o.userData.isInk) o.receiveShadow = true; });
+    return g;
   }
 
   resize() {

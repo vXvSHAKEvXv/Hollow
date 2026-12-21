@@ -1,6 +1,7 @@
 // Battle view: plays back the real combat simulation tick by tick. Every
 // visual is driven by an event the simulator emitted, timed in battle time,
 // so what you see is what was calculated.
+import { Terrain } from './terrain.js';
 import { h, cx, useEffect, useRef, useState } from './h.js';
 import { Portrait } from './art.js';
 import { Stars, UnitTooltip } from './components.js';
@@ -307,6 +308,7 @@ export function BattleView({ state, dispatch }) {
     h('div', { className: 'battle-main' },
       h('div', { className: 'board-wrap' },
         h('div', { key: shaking ? `s${vis.shakeAt}` : 'still', className: cx('board battle-board', shaking && 'shake', is3d && 'board3d') },
+          h(Terrain),
           Array.from({ length: GRID_ROWS * GRID_COLS }, (_, i) => {
             const r = Math.floor(i / GRID_COLS), c = i % GRID_COLS;
             return h('div', { key: i, className: cx('cell', r < 4 ? 'enemy' : 'player', (r + c) % 2 && 'alt') });
