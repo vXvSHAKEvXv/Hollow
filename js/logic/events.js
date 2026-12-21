@@ -196,12 +196,12 @@ export const EVENTS = {
     text: 'Wagons lie on their sides, cargo scattered. It is very quiet. Too quiet, perhaps.',
     setup: (s, rng) => ({ roll: rng.next() }),
     choices: () => [
-      { id: 'search', label: 'Search the wreckage', desc: '55%: find 35 gold. 45%: the raiders return and you must fight them.' },
+      { id: 'search', label: 'Search the wreckage', desc: '55%: find 20 gold. 45%: the raiders return and you must fight them.' },
       { id: 'survivors', label: 'Look for survivors', desc: 'Gain 12 gold from a grateful driver. Safe.' },
       leave,
     ],
     resolve(s, c, id) {
-      if (id === 'search') return c.roll < 0.55 ? { state: { ...s, gold: s.gold + 35 }, text: 'Under a tarp: a strongbox. You gain 35 gold.' } : { state: s, text: 'A horn sounds from the trees. Ambush!', battle: true };
+      if (id === 'search') return c.roll < 0.55 ? { state: { ...s, gold: s.gold + 20 }, text: 'Under a tarp: a strongbox. You gain 20 gold.' } : { state: s, text: 'A horn sounds from the trees. Ambush!', battle: true };
       if (id === 'survivors') return { state: { ...s, gold: s.gold + 12 }, text: 'A shaken driver crawls out and presses 12 gold into your hand.' };
       return { state: s, text: 'You keep to the road.' };
     },
