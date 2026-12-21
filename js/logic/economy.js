@@ -9,8 +9,10 @@ export const XP_PER_BUY = 4;
 export const XP_PER_ROUND = 4;
 export const XP_TO_LEVEL = { 3: 4, 4: 8, 5: 14, 6: 22, 7: 32, 8: 44 };
 
+// Rerolls start at 2 gold at each new shop and cost 1 more for every paid reroll there.
+export const REROLL_BASE = 2;
 export function rerollCost(state) {
-  return Math.max(0, 2 - (relicFx(state.relics).rerollDiscount || 0));
+  return Math.max(0, REROLL_BASE + (state.shopRerolls || 0) - (relicFx(state.relics).rerollDiscount || 0));
 }
 
 export function addXp(state, amount) {

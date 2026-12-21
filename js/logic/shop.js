@@ -103,7 +103,7 @@ export function reroll(state) {
   const free = (state.freeRerolls || 0) > 0;
   const cost = free ? 0 : rerollCost(state);
   if (state.gold < cost) return { error: 'Not enough gold to reroll.' };
-  const s = rollShop({ ...state, gold: state.gold - cost, freeRerolls: free ? state.freeRerolls - 1 : state.freeRerolls || 0 });
+  const s = rollShop({ ...state, gold: state.gold - cost, freeRerolls: free ? state.freeRerolls - 1 : state.freeRerolls || 0, shopRerolls: (state.shopRerolls || 0) + (free ? 0 : 1) });
   return { state: { ...s, stats: { ...s.stats, rerolls: s.stats.rerolls + 1 } } };
 }
 
