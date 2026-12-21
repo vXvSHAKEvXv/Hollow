@@ -1,4 +1,5 @@
 // Planning-phase views: battlefield formation, bench, shop and encounter scouting.
+import { Terrain } from './terrain.js';
 import { h, cx } from './h.js';
 import { UnitToken, ShopCard, Stars, hoverProps } from './components.js';
 import { Portrait, GoldIcon, TraitIcon } from './art.js';
@@ -51,7 +52,7 @@ export function PlanningBoard({ state, ui }) {
   }
   return h('div', { className: 'board-wrap' },
     h('div', { className: 'board-label enemy-label' }, 'Enemy formation — scouted'),
-    h('div', { className: 'board' }, rows, h('div', { className: 'midline' })),
+    h('div', { className: 'board' }, h(Terrain), rows, h('div', { className: 'midline' })),
     h('div', { className: 'board-label' }, 'Your formation — front line faces the enemy'),
     h('div', { className: 'pos-legend' },
       h('span', null, h('b', { className: 'g' }, '◈ Guarded'), ' beside a Guardian: −20% damage taken'),
